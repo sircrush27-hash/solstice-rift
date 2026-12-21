@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Solstice Rift — The Sunken Bell</title>
+<meta name="description" content="Explore Millhaven, descend into The Sunken Belfry, and battle Carillon with Paradigm Shifts, Stagger Breaks, and Dual Techs.">
+<meta property="og:title" content="Solstice Rift — The Sunken Bell">
+<meta property="og:description" content="Explore Millhaven, descend into The Sunken Belfry, and battle Carillon with Paradigm Shifts, Stagger Breaks, and Dual Techs.">
 <style>
   :root {
     --ink: #1a120d;
@@ -196,6 +199,33 @@
   #errBar { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 99; display: none; padding: 8px 10px; background: rgba(120,26,26,0.96); border: 2px solid #ffb3b3; border-radius: 6px; font-size: 11px; color: #fff; user-select: text; }
   #fadeCurtain { position: fixed; inset: 0; z-index: 28; background: #120c08; pointer-events: none; opacity: 0; transition: opacity 0.28s ease; }
   #fadeCurtain.black { opacity: 1; }
+
+  #introHud { position: fixed; inset: 0; z-index: 29; display: none; pointer-events: none; }
+  #introHud.open { display: block; }
+  .letterbox { position: fixed; left: 0; right: 0; height: min(11vh, 66px); background: #0c0806; pointer-events: none; transition: transform 0.65s cubic-bezier(0.22,1,0.36,1); }
+  .letterbox.top { top: 0; border-bottom: 1px solid rgba(226,186,118,0.22); }
+  .letterbox.bot { bottom: 0; border-top: 1px solid rgba(226,186,118,0.22); }
+  #introHud.leaving .letterbox.top { transform: translateY(-100%); }
+  #introHud.leaving .letterbox.bot { transform: translateY(100%); }
+  #introHud.leaving .intro-caption, #introHud.leaving .intro-controls { opacity: 0; }
+  .intro-controls { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; z-index: 31; display: flex; gap: 6px; pointer-events: auto; transition: opacity 0.35s ease; }
+  .intro-controls .btn { padding: 5px 10px; font-size: 10px; letter-spacing: 0.06em; }
+  .sound-prompt { animation: pulseWarn 0.9s infinite alternate; border-color: var(--teal); color: #cbfcf7; }
+  .intro-caption {
+    position: fixed; left: 16px; right: 16px; bottom: calc(min(11vh, 66px) + 18px + env(safe-area-inset-bottom, 0px));
+    text-align: center; font-family: var(--display); font-size: clamp(14px, 3vw, 20px); letter-spacing: 0.06em;
+    color: var(--text); text-shadow: 0 2px 10px rgba(0,0,0,0.92), 0 0 22px rgba(245,202,114,0.35);
+    opacity: 0; transform: translateY(6px); transition: opacity 0.55s ease, transform 0.55s ease; pointer-events: none;
+  }
+  .intro-caption.show { opacity: 1; transform: translateY(0); }
+  .title-top-bar { position: fixed; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; z-index: 33; display: none; gap: 6px; }
+  .title-top-bar.open { display: flex; }
+  .title-top-bar .btn { padding: 5px 10px; font-size: 10px; letter-spacing: 0.05em; }
+  #titleOverlay { background: radial-gradient(circle at 50% 44%, rgba(28,18,12,0.18), rgba(10,7,5,0.62)); }
+  .title-card { max-width: 420px; text-align: center; background: linear-gradient(180deg, rgba(36,25,18,0.82), rgba(15,10,7,0.9)); gap: 11px; }
+  .title-card h1 { font-size: clamp(28px, 6vw, 34px); }
+  .title-rule { height: 1px; background: linear-gradient(90deg, transparent, rgba(245,202,114,0.68), transparent); margin: -2px 14px 0; }
+  .title-cta { padding: 12px !important; font-size: 13px !important; letter-spacing: 0.1em; }
 </style>
 </head>
 <body>
@@ -229,7 +259,20 @@
   </div>
 </div>
 <div id="bBanner">STAGGER!</div>
-<div class="overlay open" id="titleOverlay"><div class="win modal-card title-card"><h1>SOLSTICE RIFT</h1><div class="title-sub">THE SUNKEN BELL</div><div class="title-desc"><b>Clockwork &amp; Ember Edition</b><br>Roll your thumb anywhere to explore <b>Millhaven</b>, step through every door, descend into <b>The Sunken Belfry</b>, and shatter Carillon with <b>Paradigm Shifts</b>, <b>Stagger Breaks</b> &amp; <b>Solar Cyclone</b>.</div><div class="save-summary" id="saveSummary"></div><div class="title-btns"><button type="button" class="btn gold" id="btnContinue" style="display:none;padding:11px;font-size:13px;letter-spacing:0.08em">CONTINUE</button><button type="button" class="btn gold" id="btnStart" style="padding:11px;font-size:13px;letter-spacing:0.08em">BEGIN JOURNEY</button></div><div style="font-size:9px;color:var(--dim)">Drag anywhere to move · Tap to interact · WASD + Space</div></div></div>
+<div id="introHud" class="open">
+  <div class="letterbox top"></div>
+  <div class="letterbox bot"></div>
+  <div class="intro-controls">
+    <button type="button" class="btn sound-prompt" id="btnIntroMute">TAP FOR SOUND</button>
+    <button type="button" class="btn gold" id="btnSkipIntro">SKIP ▸</button>
+  </div>
+  <div class="intro-caption" id="introCaption"></div>
+</div>
+<div class="title-top-bar" id="titleTopBar">
+  <button type="button" class="btn" id="btnReplayIntro">INTRO</button>
+  <button type="button" class="btn" id="btnTitleMute">SND</button>
+</div>
+<div class="overlay" id="titleOverlay"><div class="win modal-card title-card"><h1>SOLSTICE RIFT</h1><div class="title-sub">THE SUNKEN BELL</div><div class="title-rule"></div><div class="save-summary" id="saveSummary"></div><div class="title-btns"><button type="button" class="btn gold title-cta" id="btnContinue" style="display:none">CONTINUE</button><button type="button" class="btn gold title-cta" id="btnStart">NEW GAME</button></div><div style="font-size:9px;color:var(--dim);letter-spacing:0.04em">Tap to start · Drag to move · WASD + Space</div></div></div>
 <div class="overlay" id="menuOverlay"><div class="win modal-card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--display);font-size:17px;color:var(--gold);font-weight:700">Camp Menu</span><span style="font-size:10px;color:var(--teal)" id="menuCurrency">120 G · 15 CP</span></div><div class="menu-tabs"><button type="button" class="btn active" data-mtab="gear">Equipment</button><button type="button" class="btn" data-mtab="growth">Growth (CP)</button><button type="button" class="btn" data-mtab="items">Items</button><button type="button" class="btn" id="btnCloseMenu">Close</button></div><div class="menu-grid" id="menuBody"></div><div class="menu-save-bar"><span class="menu-foot" id="menuSaveNote">Auto-save enabled</span><div class="menu-save-btns"><button type="button" class="btn" id="btnLoadSave">Load Save</button><button type="button" class="btn gold" id="btnManualSave">Save Game</button></div></div></div></div>
 <div class="overlay" id="equipOverlay" style="z-index:34;background:rgba(10,6,4,0.7)"><div class="win modal-card equip-modal"><div class="equip-head"><canvas class="hero-portrait sm" id="equipPortrait" width="128" height="128"></canvas><div class="equip-head-info"><div class="equip-title" id="equipTitle">Equip Weapon</div><div class="equip-sub" id="equipSub">Choose from inventory</div><div class="stat-line" id="equipPreviewStats"></div></div></div><div class="menu-grid" id="equipList"></div><div class="equip-actions"><button type="button" class="btn" id="btnEquipCancel">Cancel</button><button type="button" class="btn gold" id="btnEquipConfirm">Equip</button></div></div></div>
 <div class="overlay" id="shopOverlay"><div class="win modal-card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--display);font-size:17px;color:var(--gold);font-weight:700">Torin's Forge</span><span style="font-size:11px;color:var(--gold)" id="shopGold">120 G</span></div><div style="font-size:10px;color:var(--dim)">Temper your gear before ringing the Hollow Bell.</div><div class="menu-grid" id="shopBody"></div><button type="button" class="btn" id="btnCloseShop">Leave Forge</button></div></div>
@@ -244,12 +287,360 @@
   const reportError = m => { errBar.style.display = 'block'; errBar.textContent = 'Runtime error: ' + m; };
   window.addEventListener('error', e => reportError(e.message + ' (line ' + e.lineno + ')'));
   window.addEventListener('unhandledrejection', e => reportError(String(e.reason)));let actx = null, muted = false, bgmMode = 'town', bgmTimer = null, bgmStep = 0;
+  let themeMaster = null, themeDry = null, themeWet = null, themeReverb = null, themeTimer = null, themeActive = false, themeNextTime = 0, themeBar = 0;
+  let bgmMaster = null, bgmDry = null, bgmWet = null, noiseBuf = null, bgmActive = false, bgmNextTime = 0, bgmBar = 0;
+  function ensureThemeBus() {
+    if (!actx || (themeMaster && bgmMaster)) return themeMaster;
+    try {
+      // Single lightweight 1.6s warm hall impulse response shared by both buses (prevents CPU underruns/crackling)
+      const len = Math.floor(actx.sampleRate * 1.6), buf = actx.createBuffer(2, len, actx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch); let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const env = Math.pow(1 - i / len, 2.75);
+          const n = (Math.random() * 2 - 1) * env;
+          lp = lp * 0.68 + n * 0.32;
+          d[i] = lp * (i < actx.sampleRate * 0.03 ? i / (actx.sampleRate * 0.03) : 1);
+        }
+      }
+      themeReverb = actx.createConvolver(); themeReverb.buffer = buf;
+      const revReturn = actx.createGain(); revReturn.gain.value = 0.85;
+      themeReverb.connect(revReturn); revReturn.connect(actx.destination);
+
+      // Reusable 0.35s soft white noise buffer for battle snare/hat
+      const nLen = Math.floor(actx.sampleRate * 0.35);
+      noiseBuf = actx.createBuffer(1, nLen, actx.sampleRate);
+      const nd = noiseBuf.getChannelData(0);
+      for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+
+      const tComp = actx.createDynamicsCompressor();
+      tComp.threshold.value = -16; tComp.knee.value = 24; tComp.ratio.value = 2.8; tComp.attack.value = 0.03; tComp.release.value = 0.28;
+      themeMaster = actx.createGain(); themeMaster.gain.value = muted ? 0.0001 : 0.62;
+      themeDry = actx.createGain(); themeDry.gain.value = 0.72;
+      themeWet = actx.createGain(); themeWet.gain.value = 0.30;
+      themeDry.connect(tComp);
+      themeWet.connect(tComp);
+      tComp.connect(themeMaster); themeMaster.connect(actx.destination);
+      const tSend = actx.createGain(); tSend.gain.value = 0.36;
+      themeMaster.connect(tSend); tSend.connect(themeReverb);
+
+      const bComp = actx.createDynamicsCompressor();
+      bComp.threshold.value = -16; bComp.knee.value = 24; bComp.ratio.value = 2.6; bComp.attack.value = 0.025; bComp.release.value = 0.25;
+      bgmMaster = actx.createGain(); bgmMaster.gain.value = 0.0001;
+      bgmDry = actx.createGain(); bgmDry.gain.value = 0.74;
+      bgmWet = actx.createGain(); bgmWet.gain.value = 0.26;
+      bgmDry.connect(bComp);
+      bgmWet.connect(bComp);
+      bComp.connect(bgmMaster); bgmMaster.connect(actx.destination);
+      const bSend = actx.createGain(); bSend.gain.value = 0.30;
+      bgmMaster.connect(bSend); bSend.connect(themeReverb);
+    } catch (_) {}
+    return themeMaster;
+  }
+  function updateAudioBtns() {
+    const unlocked = !!actx && actx.state === 'running';
+    const label = muted ? 'OFF' : 'SND';
+    ['btnMute','btnBMute','btnTitleMute'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = label; });
+    const ib = document.getElementById('btnIntroMute');
+    if (ib) {
+      if (muted) { ib.textContent = 'OFF'; ib.classList.remove('sound-prompt'); }
+      else if (!unlocked) { ib.textContent = 'TAP FOR SOUND'; ib.classList.add('sound-prompt'); }
+      else { ib.textContent = 'SND'; ib.classList.remove('sound-prompt'); }
+    }
+    const tb = document.getElementById('btnTitleMute');
+    if (tb) {
+      if (!muted && !unlocked) { tb.textContent = 'SOUND ON'; tb.classList.add('sound-prompt'); }
+      else { tb.classList.remove('sound-prompt'); }
+    }
+  }
+  function playStringVoice(freq, startAt, dur, vol, opts = {}) {
+    const dry = opts.dry || themeDry, wet = opts.wetBus || themeWet;
+    if (!actx || !dry || !freq) return;
+    try {
+      const t0 = Math.max(actx.currentTime + 0.005, startAt);
+      const atk = Math.max(0.014, opts.attack ?? Math.min(0.28, dur * 0.28));
+      const rel = Math.max(0.06, opts.release ?? Math.min(0.55, dur * 0.42));
+      const susAt = t0 + Math.max(atk + 0.01, dur * 0.78);
+      const endAt = Math.max(susAt + 0.02, t0 + dur + rel);
+      const filt = actx.createBiquadFilter();
+      filt.type = 'lowpass';
+      const cutLo = Math.max(120, opts.cutLo ?? Math.min(900, freq * 2.1));
+      const cutHi = Math.max(cutLo + 40, opts.cutHi ?? Math.min(3400, freq * (opts.lead ? 5.2 : 3.2)));
+      filt.Q.value = opts.q ?? (opts.lead ? 1.1 : 0.65);
+      filt.frequency.setValueAtTime(cutLo, t0);
+      filt.frequency.linearRampToValueAtTime(cutHi, t0 + Math.max(0.02, Math.min(dur * 0.42, atk + 0.35)));
+      filt.frequency.exponentialRampToValueAtTime(Math.max(180, cutLo * 1.15), endAt);
+      const env = actx.createGain();
+      env.gain.setValueAtTime(0.0001, t0);
+      env.gain.linearRampToValueAtTime(vol, t0 + atk);
+      // Continuous ramp (never setValueAtTime after a ramp — eliminates vinyl-pop step clicks!)
+      env.gain.linearRampToValueAtTime(vol * (opts.sustain ?? 0.86), susAt);
+      env.gain.exponentialRampToValueAtTime(0.0001, endAt);
+      filt.connect(env); env.connect(dry);
+      if (opts.wet !== false && wet) env.connect(wet);
+      const detunes = opts.detunes ?? (opts.lead ? [-6, 0, 6] : [-7, 7]);
+      const useLfo = dur > 0.35 && (opts.vibDepth === undefined || opts.vibDepth > 0);
+      let lfo = null, lfoG = null;
+      if (useLfo) {
+        lfo = actx.createOscillator(); lfoG = actx.createGain();
+        lfo.type = 'sine'; lfo.frequency.value = opts.vibRate ?? (opts.lead ? 5.2 : 4.3);
+        lfoG.gain.setValueAtTime(0.0001, t0);
+        lfoG.gain.linearRampToValueAtTime(opts.vibDepth ?? (opts.lead ? freq * 0.006 : freq * 0.0028), t0 + Math.min(0.42, atk + 0.2));
+        lfo.connect(lfoG);
+      }
+      detunes.forEach((dt, idx) => {
+        const o = actx.createOscillator();
+        o.type = (idx === 1 && detunes.length === 3) ? 'triangle' : 'sawtooth';
+        o.frequency.setValueAtTime(freq, t0);
+        o.detune.setValueAtTime(dt, t0);
+        if (lfoG) lfoG.connect(o.frequency);
+        o.connect(filt);
+        o.start(t0); o.stop(endAt + 0.03);
+      });
+      if (lfo) { lfo.start(t0); lfo.stop(endAt + 0.03); }
+    } catch (_) {}
+  }
+  function playFluteVoice(freq, startAt, dur, vol, dry = bgmDry, wet = bgmWet) {
+    if (!actx || !dry || !freq) return;
+    try {
+      const t0 = Math.max(actx.currentTime + 0.005, startAt);
+      const atk = Math.max(0.018, Math.min(0.09, dur * 0.22));
+      const rel = Math.max(0.06, Math.min(0.24, dur * 0.35));
+      const susAt = t0 + Math.max(atk + 0.01, dur * 0.72);
+      const endAt = Math.max(susAt + 0.02, t0 + dur + rel);
+      const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain();
+      const lfo = actx.createOscillator(), lfoG = actx.createGain();
+      o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t0);
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2, t0);
+      const g2 = actx.createGain(); g2.gain.value = 0.08;
+      lfo.type = 'sine'; lfo.frequency.value = 5.0;
+      lfoG.gain.setValueAtTime(0.0001, t0);
+      lfoG.gain.linearRampToValueAtTime(freq * 0.0055, t0 + Math.min(0.28, atk + 0.14));
+      lfo.connect(lfoG); lfoG.connect(o1.frequency); lfoG.connect(o2.frequency);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + atk);
+      // Smooth continuous ramp instead of step-jump
+      g.gain.linearRampToValueAtTime(vol * 0.85, susAt);
+      g.gain.exponentialRampToValueAtTime(0.0001, endAt);
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(dry); if (wet) g.connect(wet);
+      o1.start(t0); o2.start(t0); lfo.start(t0);
+      o1.stop(endAt + 0.03); o2.stop(endAt + 0.03); lfo.stop(endAt + 0.03);
+    } catch (_) {}
+  }
+  function playBassPluck(freq, startAt, dur, vol, dry = bgmDry, wet = bgmWet) {
+    if (!actx || !dry || !freq) return;
+    try {
+      const o = actx.createOscillator(), f = actx.createBiquadFilter(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, startAt);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(Math.min(720, freq * 4.2), startAt);
+      f.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 1.4), startAt + dur);
+      g.gain.setValueAtTime(0.0001, startAt);
+      g.gain.linearRampToValueAtTime(vol, startAt + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+      o.connect(f); f.connect(g); g.connect(dry); if (wet) g.connect(wet);
+      o.start(startAt); o.stop(startAt + dur + 0.03);
+    } catch (_) {}
+  }
+  function playMusicBox(freq, startAt, dur, vol, dry = bgmDry, wet = bgmWet) {
+    if (!actx || !dry || !freq) return;
+    try {
+      [[1, 1.0, 1.0], [2.0, 0.22, 0.55], [4.0, 0.06, 0.28]].forEach(([mul, amp, tail]) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(freq * mul, startAt);
+        g.gain.setValueAtTime(0.0001, startAt);
+        g.gain.linearRampToValueAtTime(vol * amp, startAt + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur * tail);
+        o.connect(g); g.connect(dry); if (wet) g.connect(wet);
+        o.start(startAt); o.stop(startAt + dur * tail + 0.03);
+      });
+    } catch (_) {}
+  }
+  function playDrumHit(kind, startAt, vol, dry = bgmDry, wet = bgmWet) {
+    if (!actx || !dry) return;
+    try {
+      const t0 = Math.max(actx.currentTime + 0.005, startAt);
+      if (kind === 'kick' || kind === 'timpani') {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'sine';
+        const isT = kind === 'timpani';
+        o.frequency.setValueAtTime(isT ? 102 : 124, t0);
+        o.frequency.exponentialRampToValueAtTime(isT ? 58 : 44, t0 + (isT ? 0.28 : 0.12));
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (isT ? 0.52 : 0.18));
+        o.connect(g); g.connect(dry); if (isT && wet) g.connect(wet);
+        o.start(t0); o.stop(t0 + (isT ? 0.56 : 0.22));
+      } else if (kind === 'tick') {
+        // Warm woody clockwork tap instead of high-frequency noise click
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(540, t0);
+        o.frequency.exponentialRampToValueAtTime(320, t0 + 0.032);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol * 0.72, t0 + 0.007);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+        o.connect(g); g.connect(dry); if (wet) g.connect(wet);
+        o.start(t0); o.stop(t0 + 0.06);
+      } else if (noiseBuf) {
+        const ns = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+        ns.buffer = noiseBuf;
+        if (kind === 'snare') {
+          f.type = 'bandpass'; f.frequency.value = 1750; f.Q.value = 0.85;
+          g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.007);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+          ns.connect(f); f.connect(g); g.connect(dry); if (wet) g.connect(wet);
+          ns.start(t0); ns.stop(t0 + 0.18);
+        } else if (kind === 'hat') {
+          f.type = 'highpass'; f.frequency.value = 5400;
+          g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol * 0.78, t0 + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+          ns.connect(f); f.connect(g); g.connect(dry);
+          ns.start(t0); ns.stop(t0 + 0.075);
+        }
+      }
+    } catch (_) {}
+  }
+  function playBellOvertone(freq, startAt, dur, vol, dry = themeDry, wet = themeWet) {
+    if (!actx || !dry || !freq) return;
+    try {
+      const t0 = Math.max(actx.currentTime + 0.008, startAt);
+      [[1, 1.0, 1.0], [2.0, 0.36, 0.72], [2.756, 0.14, 0.48], [1.498, 0.18, 0.65]].forEach(([mul, amp, tail]) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = mul === 1 ? 'sine' : 'triangle';
+        o.frequency.setValueAtTime(freq * mul, t0);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol * amp, t0 + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * tail);
+        o.connect(g); g.connect(dry); if (wet) g.connect(wet);
+        o.start(t0); o.stop(t0 + dur * tail + 0.04);
+      });
+    } catch (_) {}
+  }
+  function playHarpPluck(freq, startAt, dur, vol, dry = themeDry, wet = themeWet) {
+    if (!actx || !dry || !freq) return;
+    try {
+      const t0 = Math.max(actx.currentTime + 0.008, startAt);
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.016);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + Math.max(0.08, dur));
+      o.connect(g); if (wet) g.connect(wet); g.connect(dry);
+      o.start(t0); o.stop(t0 + Math.max(0.08, dur) + 0.03);
+    } catch (_) {}
+  }
+  const N = {
+    D2:73.42, Eb2:77.78, E2:82.41, F2:87.31, Fs2:92.50, G2:98.00, Gs2:103.83, A2:110.00, Bb2:116.54, B2:123.47,
+    C3:130.81, Cs3:138.59, D3:146.83, Ds3:155.56, Eb3:155.56, E3:164.81, F3:174.61, Fs3:185.00, G3:196.00, Gs3:207.65, A3:220.00, Bb3:233.08, B3:246.94,
+    C4:261.63, Cs4:277.18, D4:293.66, Ds4:311.13, Eb4:311.13, E4:329.63, F4:349.23, Fs4:369.99, G4:392.00, Gs4:415.30, A4:440.00, Bb4:466.16, B4:493.88,
+    C5:523.25, Cs5:554.37, D5:587.33, Ds5:622.25, Eb5:622.25, E5:659.25, F5:698.46, Fs5:739.99, G5:783.99, Gs5:830.61, A5:880.00, Bb5:932.33, B5:987.77,
+    C6:1046.50, Cs6:1108.73, D6:1174.66
+  };
+  // 16-bar Heroic & Mysterious Solstice String Theme (88 BPM, 4/4, D minor / D Dorian) — ~43.6s loop
+  const THEME_BEAT = 60 / 88;
+  const THEME_BARS = [
+    { bass:[N.D2,N.A2], arp:[N.D3,N.A3,N.F4,N.A3], mel:[[0,1.0,N.D4],[1.0,0.75,N.F4],[1.75,0.5,N.G4],[2.25,1.75,N.A4]], bell:N.D5 },
+    { bass:[N.Bb2,N.F3], arp:[N.Bb2,N.F3,N.D4,N.A3], mel:[[0,1.5,N.Bb4],[1.5,0.5,N.A4],[2.0,1.0,N.G4],[3.0,1.0,N.F4]] },
+    { bass:[N.C3,N.G3], arp:[N.C3,N.G3,N.E4,N.G3], mel:[[0,1.0,N.E4],[1.0,0.75,N.F4],[1.75,0.5,N.G4],[2.25,1.75,N.A4]] },
+    { bass:[N.D2,N.A2], arp:[N.D3,N.A3,N.D4,N.F4], mel:[[0,2.25,N.D5],[2.25,0.75,N.C5],[3.0,1.0,N.A4]], bell:N.A4 },
+    { bass:[N.D2,N.A2], pad:[N.F3,N.A3,N.D4], arp:[N.D3,N.A3,N.F4,N.C5], mel:[[0,1.0,N.F4],[1.0,0.75,N.A4],[1.75,0.5,N.C5],[2.25,1.75,N.D5]] },
+    { bass:[N.C3,N.G3], pad:[N.E3,N.G3,N.C4], arp:[N.C3,N.G3,N.E4,N.G4], mel:[[0,1.5,N.E5],[1.5,0.5,N.D5],[2.0,1.0,N.C5],[3.0,1.0,N.G4]] },
+    { bass:[N.Bb2,N.F3], pad:[N.D3,N.F3,N.Bb3], arp:[N.Bb2,N.F3,N.D4,N.F4], mel:[[0,1.0,N.Bb4],[1.0,0.75,N.C5],[1.75,0.5,N.D5],[2.25,1.75,N.F5]] },
+    { bass:[N.A2,N.E3], pad:[N.Cs3,N.E3,N.A3], arp:[N.A2,N.E3,N.Cs4,N.E4], mel:[[0,2.25,N.E5],[2.25,0.75,N.Cs5],[3.0,1.0,N.A4]], bell:N.E5 },
+    { bass:[N.D2,N.D3], pad:[N.F3,N.A3,N.D4], arp:[N.D3,N.A3,N.D4,N.F4], mel:[[0,2.0,N.D5],[2.0,0.5,N.A4],[2.5,0.75,N.D5],[3.25,0.75,N.E5]], heroic:true, bell:N.D5 },
+    { bass:[N.F2,N.C3], pad:[N.A3,N.C4,N.F4], arp:[N.F3,N.C4,N.F4,N.A4], mel:[[0,2.0,N.F5],[2.0,0.75,N.E5],[2.75,0.5,N.D5],[3.25,0.75,N.C5]], heroic:true },
+    { bass:[N.Bb2,N.F3], pad:[N.D3,N.F3,N.Bb3], arp:[N.Bb2,N.F3,N.Bb3,N.D4], mel:[[0,1.0,N.Bb4],[1.0,0.75,N.D5],[1.75,0.5,N.F5],[2.25,1.75,N.G5]], heroic:true },
+    { bass:[N.C3,N.G3], pad:[N.E3,N.G3,N.C4], arp:[N.C3,N.G3,N.C4,N.E4], mel:[[0,2.0,N.A5],[2.0,0.65,N.G5],[2.65,0.65,N.F5],[3.3,0.7,N.E5]], heroic:true, bell:N.A5 },
+    { bass:[N.G2,N.D3], pad:[N.Bb3,N.D4,N.G4], arp:[N.G3,N.D4,N.G4,N.Bb4], mel:[[0,1.0,N.G5],[1.0,0.75,N.F5],[1.75,0.5,N.E5],[2.25,1.75,N.D5]], heroic:true },
+    { bass:[N.D2,N.A2], pad:[N.F3,N.A3,N.D4], arp:[N.D3,N.A3,N.D4,N.F4], mel:[[0,1.0,N.C5],[1.0,0.75,N.D5],[1.75,0.5,N.E5],[2.25,1.75,N.G5]], heroic:true },
+    { bass:[N.Bb2,N.F3], pad:[N.D3,N.F3,N.A3], arp:[N.Bb2,N.F3,N.D4,N.A4], mel:[[0,1.25,N.F5],[1.25,0.75,N.E5],[2.0,1.0,N.D5],[3.0,1.0,N.Cs5]] },
+    { bass:[N.A2,N.D3], pad:[N.F3,N.A3,N.D4], arp:[N.D3,N.A3,N.D4,N.F4], mel:[[0,3.6,N.D5]], bell:N.D4 }
+  ];
+  function scheduleThemeBar(barIdx, t0) {
+    const b = THEME_BARS[barIdx % THEME_BARS.length], barDur = THEME_BEAT * 4;
+    const isHero = !!b.heroic;
+    if (b.bass) {
+      playStringVoice(b.bass[0], t0, barDur, isHero ? 0.068 : 0.056, { attack: 0.42, release: 0.72, cutLo: 180, cutHi: isHero ? 560 : 440, detunes: [-4, 4], vibDepth: 0 });
+      playStringVoice(b.bass[1], t0, barDur, isHero ? 0.042 : 0.032, { attack: 0.5, release: 0.65, cutLo: 240, cutHi: 720, detunes: [-4, 4], vibDepth: 0 });
+    }
+    if (b.pad) {
+      b.pad.forEach((f, idx) => {
+        playStringVoice(f, t0 + idx * 0.03, barDur, isHero ? 0.028 : 0.022, { attack: 0.48, release: 0.78, cutLo: 340, cutHi: isHero ? 1350 : 980, detunes: [-5, 5], vibRate: 4.5 });
+      });
+    }
+    if (b.arp) {
+      b.arp.forEach((f, i) => {
+        playHarpPluck(f, t0 + i * THEME_BEAT, THEME_BEAT * 1.9, isHero ? 0.032 : 0.026);
+        playHarpPluck(f * 2, t0 + (i + 0.5) * THEME_BEAT, THEME_BEAT * 1.15, isHero ? 0.011 : 0.009);
+      });
+    }
+    b.mel.forEach(([offset, len, freq]) => {
+      const nt = t0 + offset * THEME_BEAT, nd = len * THEME_BEAT;
+      playStringVoice(freq, nt, nd, isHero ? 0.088 : 0.072, { lead: true, attack: Math.min(0.14, nd * 0.24), release: Math.min(0.42, nd * 0.42), cutLo: 580, cutHi: isHero ? 3000 : 2400, detunes: [-5, 0, 5], vibRate: 5.2, vibDepth: freq * 0.006 });
+      if (isHero) {
+        playStringVoice(freq * 0.5, nt, nd, 0.044, { attack: Math.min(0.18, nd * 0.26), release: Math.min(0.46, nd * 0.42), cutLo: 380, cutHi: 1650, detunes: [-4, 4], vibRate: 5.0 });
+      }
+    });
+    if (b.bell) playBellOvertone(b.bell, t0, barDur * 1.35, barIdx === 0 ? 0.034 : 0.025);
+  }
+  function startTitleTheme() {
+    if (!actx || actx.state !== 'running') return;
+    ensureThemeBus();
+    if (!themeMaster || themeActive) return;
+    try {
+      const t = actx.currentTime;
+      themeMaster.gain.cancelScheduledValues(t);
+      themeMaster.gain.setValueAtTime(0.0001, t);
+      themeMaster.gain.linearRampToValueAtTime(muted ? 0.0001 : 0.62, t + 0.65);
+    } catch (_) {}
+    themeActive = true;
+    themeBar = 0;
+    themeNextTime = actx.currentTime + 0.08;
+    if (themeTimer) clearInterval(themeTimer);
+    const pump = () => {
+      if (!themeActive || !actx || actx.state !== 'running') return;
+      if (themeNextTime < actx.currentTime - 0.05) themeNextTime = actx.currentTime + 0.08;
+      while (themeNextTime < actx.currentTime + 0.9) {
+        scheduleThemeBar(themeBar, themeNextTime);
+        themeNextTime += THEME_BEAT * 4;
+        themeBar = (themeBar + 1) % THEME_BARS.length;
+      }
+    };
+    pump();
+    themeTimer = setInterval(pump, 180);
+  }
+  function stopTitleTheme(fadeSec = 0.7) {
+    if (!themeActive && !themeTimer) return;
+    themeActive = false;
+    if (themeTimer) { clearInterval(themeTimer); themeTimer = null; }
+    if (actx && themeMaster) {
+      try {
+        const t = actx.currentTime;
+        themeMaster.gain.cancelScheduledValues(t);
+        themeMaster.gain.setValueAtTime(Math.max(0.0001, themeMaster.gain.value), t);
+        themeMaster.gain.exponentialRampToValueAtTime(0.0001, t + fadeSec);
+      } catch (_) {}
+    }
+  }
   function unlockAudio() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!actx && AC) actx = new AC();
-      if (actx && actx.state === 'suspended') { const p = actx.resume(); if (p?.catch) p.catch(() => {}); }
-      if (!bgmTimer) startBgmLoop();
+      if (actx && actx.state === 'suspended') {
+        const p = actx.resume();
+        if (p?.then) p.then(() => {
+          updateAudioBtns();
+          if (mode === 'intro' || mode === 'title') startTitleTheme();
+          else startBgmLoop();
+        }).catch(() => {});
+      }
+      if (actx && actx.state === 'running') {
+        ensureThemeBus();
+        if (mode === 'intro' || mode === 'title') startTitleTheme();
+        else if (!bgmActive) startBgmLoop();
+      }
+      updateAudioBtns();
     } catch (_) {}
   }
   function note(freq, dur, type = 'triangle', vol = 0.04, slide = null, delay = 0) {
@@ -258,7 +649,7 @@
       const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
       o.type = type; o.frequency.setValueAtTime(freq, t);
       if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.007);
       g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
       o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
     } catch (_) {}
@@ -281,30 +672,240 @@
     buy: () => { note(660, 0.06, 'sine', 0.045); note(990, 0.12, 'sine', 0.045, null, 0.06); },
     win: () => [523, 659, 784, 1046].forEach((f, i) => note(f, 0.22, 'triangle', 0.055, null, i * 0.1)),
     hit: () => note(150, 0.11, 'square', 0.05, 70),
-    click: () => note(600, 0.03, 'triangle', 0.025)
+    // Feather-light airy UI dings (soft sine droplets — comfortable for rapid tapping)
+    click: () => { note(1080, 0.048, 'sine', 0.02, 1140); note(2160, 0.032, 'sine', 0.006); },
+    tab: () => { note(960, 0.052, 'sine', 0.018, 1220); note(1920, 0.032, 'sine', 0.005, null, 0.01); },
+    menuOpen: () => { note(880, 0.06, 'sine', 0.017); note(1318.5, 0.075, 'sine', 0.019, null, 0.034); },
+    menuClose: () => { note(1100, 0.05, 'sine', 0.016); note(820, 0.065, 'sine', 0.015, null, 0.028); },
+    confirm: () => { note(1174.7, 0.11, 'sine', 0.022); note(1760, 0.095, 'sine', 0.01, null, 0.014); }
   };
-  const BGM = {
-    town: { bpm: 240, notes: [293.6,369.9,440,587.3,440,369.9,329.6,440,493.8,392,440,554.3,587.3,0,440,369.9], bass: [146.8,0,0,0,146.8,0,0,0,196,0,0,0,164.8,0,0,0] },
-    dungeon: { bpm: 270, notes: [220,0,261.6,329.6,0,392,329.6,0,246.9,0,293.6,392,329.6,0,261.6,0], bass: [110,0,0,0,98,0,0,0,87.3,0,0,0,82.4,0,0,0] },
-    battle: { bpm: 155, notes: [329.6,329.6,392,440,329.6,493.8,440,392,293.6,293.6,369.9,440,493.8,0,440,392], bass: [164.8,164.8,0,164.8,146.8,146.8,0,146.8,130.8,130.8,0,130.8,146.8,146.8,164.8,0] },
-    boss: { bpm: 140, notes: [293.6,349.2,440,523.2,493.8,440,349.2,329.6,293.6,440,587.3,523.2,440,392,349.2,329.6], bass: [146.8,146.8,146.8,0,116.5,116.5,116.5,0,130.8,130.8,130.8,0,110,110,146.8,0] }
+
+  // === Full-length 34–41s Orchestrated In-Game Music Arrangements ===
+  const BGM_SCORES = {
+    // "Lanterns Over Millhaven" — 16 bars @ 100 BPM = 38.4s (D major pastoral warmth, flute lead + lute arp + strings)
+    town: {
+      beat: 60 / 100, vol: 0.62,
+      bars: [
+        // A section: warm sunlit village welcome
+        { bass:[N.D3,N.A2], arp:[N.D3,N.Fs3,N.A3,N.D4,N.A3,N.Fs3], pad:[N.D4,N.Fs4], mel:[[0,1.0,N.Fs5],[1.0,0.5,N.G5],[1.5,0.5,N.A5],[2.0,1.5,N.Fs5],[3.5,0.5,N.E5]] },
+        { bass:[N.G2,N.D3], arp:[N.G3,N.B3,N.D4,N.G4,N.D4,N.B3], pad:[N.B3,N.D4], mel:[[0,1.5,N.D5],[1.5,0.5,N.E5],[2.0,1.0,N.Fs5],[3.0,1.0,N.D5]] },
+        { bass:[N.A2,N.E3], arp:[N.A3,N.Cs4,N.E4,N.G4,N.E4,N.Cs4], pad:[N.Cs4,N.E4], mel:[[0,1.0,N.E5],[1.0,0.5,N.D5],[1.5,0.5,N.Cs5],[2.0,1.25,N.B4],[3.25,0.75,N.Cs5]] },
+        { bass:[N.D3,N.A2], arp:[N.D3,N.Fs3,N.A3,N.E4,N.D4,N.A3], pad:[N.A3,N.D4], mel:[[0,2.5,N.D5],[2.5,0.5,N.A4],[3.0,1.0,N.D5]], chime:N.A5 },
+        // A' section: lifts higher with nostalgic shimmer
+        { bass:[N.D3,N.A2], arp:[N.D3,N.Fs3,N.A3,N.D4,N.Fs4,N.D4], pad:[N.Fs4,N.A4], mel:[[0,1.0,N.Fs5],[1.0,0.5,N.A5],[1.5,1.0,N.B5],[2.5,0.5,N.A5],[3.0,1.0,N.G5]] },
+        { bass:[N.G2,N.D3], arp:[N.G3,N.B3,N.D4,N.G4,N.B4,N.G4], pad:[N.B3,N.G4], mel:[[0,1.0,N.Fs5],[1.0,0.5,N.E5],[1.5,0.5,N.D5],[2.0,1.0,N.B4],[3.0,1.0,N.D5]], chime:N.D6 },
+        { bass:[N.E2,N.B2], arp:[N.E3,N.G3,N.B3,N.E4,N.B3,N.G3], pad:[N.G3,N.B3], mel:[[0,1.0,N.E5],[1.0,0.5,N.G5],[1.5,0.5,N.Fs5],[2.0,1.0,N.E5],[3.0,1.0,N.Cs5]] },
+        { bass:[N.A2,N.E3], arp:[N.A3,N.Cs4,N.E4,N.A4,N.E4,N.Cs4], pad:[N.A3,N.Cs4], mel:[[0,2.25,N.D5],[2.25,0.75,N.E5],[3.0,1.0,N.A4]], chime:N.E5 },
+        // B section: heartfelt bridge (Bm -> G -> D/F# -> A)
+        { bass:[N.B2,N.Fs3], arp:[N.B2,N.D3,N.Fs3,N.B3,N.Fs3,N.D3], pad:[N.D4,N.Fs4,N.B4], mel:[[0,1.5,N.D5],[1.5,0.5,N.Cs5],[2.0,1.0,N.B4],[3.0,1.0,N.Fs5]], str:true },
+        { bass:[N.G2,N.D3], arp:[N.G3,N.B3,N.D4,N.G4,N.D4,N.B3], pad:[N.B3,N.D4,N.G4], mel:[[0,1.0,N.G5],[1.0,0.5,N.Fs5],[1.5,0.5,N.E5],[2.0,1.25,N.D5],[3.25,0.75,N.B4]], str:true },
+        { bass:[N.Fs2,N.D3], arp:[N.Fs3,N.A3,N.D4,N.Fs4,N.D4,N.A3], pad:[N.A3,N.D4,N.Fs4], mel:[[0,1.5,N.A4],[1.5,0.5,N.D5],[2.0,1.0,N.Fs5],[3.0,1.0,N.A5]], str:true, chime:N.Fs5 },
+        { bass:[N.A2,N.E3], arp:[N.A3,N.Cs4,N.E4,N.G4,N.E4,N.Cs4], pad:[N.Cs4,N.E4,N.A4], mel:[[0,1.5,N.G5],[1.5,0.5,N.Fs5],[2.0,1.0,N.E5],[3.0,1.0,N.Cs5]], str:true },
+        // C section: radiant return & gentle turnaround into Bar 1
+        { bass:[N.G2,N.D3], arp:[N.G3,N.B3,N.D4,N.G4,N.D4,N.B3], pad:[N.B3,N.D4], mel:[[0,1.0,N.B4],[1.0,0.5,N.D5],[1.5,0.5,N.G5],[2.0,1.5,N.Fs5],[3.5,0.5,N.E5]], str:true },
+        { bass:[N.D3,N.A2], arp:[N.D3,N.Fs3,N.A3,N.D4,N.A3,N.Fs3], pad:[N.A3,N.Fs4], mel:[[0,1.0,N.Fs5],[1.0,0.5,N.E5],[1.5,0.5,N.D5],[2.0,1.0,N.A4],[3.0,1.0,N.B4]], chime:N.A5 },
+        { bass:[N.E2,N.B2], arp:[N.E3,N.G3,N.B3,N.D4,N.G4,N.D4], pad:[N.G3,N.B3], mel:[[0,1.25,N.E5],[1.25,0.75,N.Fs5],[2.0,1.0,N.G5],[3.0,1.0,N.E5]] },
+        { bass:[N.A2,N.D3], arp:[N.A3,N.Cs4,N.E4,N.G4,N.E4,N.Cs4], pad:[N.Cs4,N.E4], mel:[[0,2.25,N.E5],[2.25,0.75,N.D5],[3.0,1.0,N.Cs5]], chime:N.D6 }
+      ]
+    },
+    // "Echoes Beneath Brass" — 12 bars @ 84 BPM = 34.3s (A minor sunken clockwork mystery)
+    dungeon: {
+      beat: 60 / 84, vol: 0.60,
+      bars: [
+        { bass:[N.A2], pad:[N.A3,N.C4,N.E4], mbox:[[0,N.E5],[1.5,N.C5],[3,N.B4]], cello:[[0,2.5,N.A3],[2.5,1.5,N.C4]], bell:N.A4 },
+        { bass:[N.F2], pad:[N.A3,N.C4,N.F4], mbox:[[0.5,N.A5],[2,N.E5],[3.5,N.C5]], cello:[[0,1.5,N.D4],[1.5,2.5,N.E4]] },
+        { bass:[N.D2], pad:[N.F3,N.A3,N.D4], mbox:[[0,N.F5],[1,N.E5],[2.5,N.D5]], cello:[[0,2.0,N.F4],[2.0,1.0,N.E4],[3.0,1.0,N.D4]] },
+        { bass:[N.E2], pad:[N.Gs3,N.B3,N.E4], mbox:[[0.5,N.E5],[2,N.B4],[3,N.Gs4]], cello:[[0,3.0,N.B3],[3.0,1.0,N.C4]] },
+        { bass:[N.A2], pad:[N.C4,N.E4,N.A4], mbox:[[0,N.C6],[1.5,N.B5],[2.5,N.A5],[3.5,N.E5]], cello:[[0,1.5,N.E4],[1.5,1.0,N.F4],[2.5,1.5,N.G4]], bell:N.E5 },
+        { bass:[N.G2], pad:[N.B3,N.D4,N.G4], mbox:[[0.5,N.G5],[2,N.D5],[3,N.B4]], cello:[[0,2.0,N.F4],[2.0,1.0,N.E4],[3.0,1.0,N.D4]] },
+        { bass:[N.F2], pad:[N.A3,N.C4,N.F4], mbox:[[0,N.A5],[1,N.G5],[2,N.F5],[3,N.C5]], cello:[[0,1.5,N.C4],[1.5,1.0,N.D4],[2.5,1.5,N.E4]] },
+        { bass:[N.E2], pad:[N.A3,N.B3,N.E4], mbox:[[0.5,N.E5],[1.5,N.F5],[3,N.E5]], cello:[[0,2.0,N.B3],[2.0,2.0,N.Gs3]] },
+        { bass:[N.D2], pad:[N.F3,N.A3,N.C4], mbox:[[0,N.D5],[1,N.F5],[2,N.A5],[3,N.G5]], cello:[[0,1.5,N.D4],[1.5,1.0,N.E4],[2.5,1.5,N.F4]], bell:N.D5 },
+        { bass:[N.A2], pad:[N.C4,N.E4,N.A4], mbox:[[0.5,N.E5],[2,N.C5],[3,N.A4]], cello:[[0,2.0,N.E4],[2.0,1.0,N.C4],[3.0,1.0,N.A3]] },
+        { bass:[N.F2], pad:[N.A3,N.C4,N.E4], mbox:[[0,N.F5],[1.5,N.E5],[3,N.D5]], cello:[[0,1.5,N.A3],[1.5,1.0,N.C4],[2.5,1.5,N.D4]] },
+        { bass:[N.E2], pad:[N.Gs3,N.B3,N.E4], mbox:[[0,N.B4],[1,N.E5],[2.5,N.Gs5]], cello:[[0,3.4,N.B3]], bell:N.A3 }
+      ]
+    },
+    // "Gears of Iron & Ember" — 20 bars @ 136 BPM = 35.3s (E minor driving JRPG battle!)
+    battle: {
+      beat: 60 / 136, vol: 0.56,
+      bars: [
+        // Intro ostinato (1–4)
+        { root:N.E2, pad:[N.E3,N.G3,N.B3], ost:[N.E3,N.B3,N.E3,N.G3], mel:[[0,1.0,N.E5],[2,0.75,N.G5],[3,1.0,N.Fs5]], drv:1 },
+        { root:N.C3, pad:[N.C3,N.E3,N.G3], ost:[N.C3,N.G3,N.C3,N.E3], mel:[[0,1.0,N.E5],[2,0.75,N.D5],[3,1.0,N.C5]], drv:1 },
+        { root:N.D2, pad:[N.D3,N.Fs3,N.A3], ost:[N.D3,N.A3,N.D3,N.Fs3], mel:[[0,1.5,N.D5],[2,1.0,N.Fs5],[3,1.0,N.A5]], drv:1 },
+        { root:N.B2, pad:[N.B2,N.Ds3,N.Fs3], ost:[N.B2,N.Fs3,N.B2,N.Ds3], mel:[[0,1.5,N.G5],[1.5,0.5,N.Fs5],[2,2.0,N.B4]], drv:1 },
+        // Main soaring battle melody A (5–8)
+        { root:N.E2, pad:[N.E3,N.G3,N.B3], ost:[N.E3,N.B3,N.G3,N.B3], mel:[[0,0.75,N.E5],[0.75,0.75,N.G5],[1.5,1.0,N.B5],[2.5,0.75,N.A5],[3.25,0.75,N.G5]], drv:2 },
+        { root:N.G2, pad:[N.G3,N.B3,N.D4], ost:[N.G3,N.D4,N.B3,N.D4], mel:[[0,1.5,N.Fs5],[1.5,0.5,N.G5],[2,1.0,N.A5],[3,1.0,N.D5]], drv:2 },
+        { root:N.C3, pad:[N.C3,N.E3,N.G3], ost:[N.C3,N.G3,N.E3,N.G3], mel:[[0,0.75,N.G5],[0.75,0.75,N.Fs5],[1.5,1.0,N.E5],[2.5,0.75,N.D5],[3.25,0.75,N.E5]], drv:2 },
+        { root:N.B2, pad:[N.B2,N.Ds3,N.Fs3], ost:[N.B2,N.Fs3,N.Ds3,N.Fs3], mel:[[0,2.0,N.Fs5],[2,0.5,N.E5],[2.5,0.5,N.Ds5],[3,1.0,N.B4]], drv:2 },
+        // A' octave-powered response (9–12)
+        { root:N.E2, pad:[N.E3,N.G3,N.B3], ost:[N.E3,N.B3,N.G3,N.B3], mel:[[0,0.75,N.E5],[0.75,0.75,N.G5],[1.5,1.0,N.B5],[2.5,0.5,N.C6],[3,1.0,N.B5]], drv:3 },
+        { root:N.D2, pad:[N.D3,N.Fs3,N.A3], ost:[N.D3,N.A3,N.Fs3,N.A3], mel:[[0,1.5,N.A5],[1.5,0.5,N.G5],[2,1.0,N.Fs5],[3,1.0,N.D5]], drv:3 },
+        { root:N.C3, pad:[N.C3,N.E3,N.G3], ost:[N.C3,N.G3,N.E3,N.G3], mel:[[0,1.0,N.E5],[1,0.5,N.Fs5],[1.5,0.5,N.G5],[2,1.0,N.A5],[3,1.0,N.G5]], drv:3 },
+        { root:N.B2, pad:[N.B2,N.Ds3,N.Fs3], ost:[N.B2,N.Fs3,N.Ds3,N.Fs3], mel:[[0,1.5,N.B5],[1.5,0.5,N.A5],[2,1.0,N.Fs5],[3,1.0,N.Ds5]], drv:3 },
+        // Heroic Bridge (13–16)
+        { root:N.C3, pad:[N.C4,N.E4,N.G4], ost:[N.C3,N.G3,N.C4,N.G3], mel:[[0,2.0,N.C6],[2,0.75,N.B5],[2.75,0.5,N.A5],[3.25,0.75,N.G5]], drv:3 },
+        { root:N.D2, pad:[N.D3,N.Fs3,N.A3], ost:[N.D3,N.A3,N.D4,N.A3], mel:[[0,2.0,N.A5],[2,0.75,N.G5],[2.75,0.5,N.Fs5],[3.25,0.75,N.D5]], drv:3 },
+        { root:N.B2, pad:[N.B3,N.D4,N.Fs4], ost:[N.B2,N.Fs3,N.B3,N.Fs3], mel:[[0,1.5,N.Fs5],[1.5,0.5,N.G5],[2,1.0,N.A5],[3,1.0,N.B5]], drv:3 },
+        { root:N.E2, pad:[N.E3,N.G3,N.B3], ost:[N.E3,N.B3,N.E4,N.B3], mel:[[0,1.0,N.B5],[1,1.0,N.G5],[2,1.0,N.Fs5],[3,1.0,N.E5]], drv:3 },
+        // Climax & Turnaround (17–20)
+        { root:N.A2, pad:[N.A3,N.C4,N.E4], ost:[N.A2,N.E3,N.A3,N.E3], mel:[[0,1.0,N.C6],[1,0.5,N.B5],[1.5,0.5,N.A5],[2,1.0,N.E5],[3,1.0,N.A5]], drv:3 },
+        { root:N.G2, pad:[N.G3,N.B3,N.D4], ost:[N.G2,N.D3,N.G3,N.D3], mel:[[0,1.5,N.B5],[1.5,0.5,N.A5],[2,1.0,N.G5],[3,1.0,N.D5]], drv:3 },
+        { root:N.Fs2, pad:[N.Fs3,N.A3,N.C4], ost:[N.Fs2,N.C3,N.Fs3,N.C3], mel:[[0,1.0,N.A5],[1,0.5,N.G5],[1.5,0.5,N.Fs5],[2,1.0,N.E5],[3,1.0,N.Fs5]], drv:3 },
+        { root:N.B2, pad:[N.B2,N.Ds3,N.Fs3], ost:[N.B2,N.Fs3,N.B3,N.Fs3], mel:[[0,1.5,N.Ds5],[1.5,0.5,N.Fs5],[2,2.0,N.B5]], drv:3 }
+      ]
+    },
+    // "Toll of the Hollow Bell" — 24 bars @ 142 BPM = 40.6s (D minor boss epic quoting the Solstice theme!)
+    boss: {
+      beat: 60 / 142, vol: 0.60,
+      bars: [
+        // Bars 1–4: Hollow bell tolls + relentless string ostinato
+        { root:N.D2, ost:[N.D3,N.A3,N.D3,N.F3], pad:[N.D3,N.F3,N.A3], bell:N.D5, timp:[0,2.5], drv:2 },
+        { root:N.Bb2, ost:[N.Bb2,N.F3,N.Bb2,N.D3], pad:[N.D3,N.F3,N.Bb3], timp:[0], drv:2 },
+        { root:N.G2, ost:[N.G2,N.D3,N.G2,N.Bb2], pad:[N.D3,N.G3,N.Bb3], timp:[0,2.5], drv:2 },
+        { root:N.A2, ost:[N.A2,N.E3,N.Cs3,N.E3], pad:[N.Cs3,N.E3,N.A3], bell:N.A4, timp:[0,1.5,3], drv:2 },
+        // Bars 5–8: Main Boss Theme (warped heroic D-F-G-A Solstice motif!)
+        { root:N.D2, ost:[N.D3,N.A3,N.F3,N.A3], mel:[[0,0.75,N.D5],[0.75,0.75,N.F5],[1.5,0.5,N.G5],[2.0,2.0,N.A5]], timp:[0,2], drv:3 },
+        { root:N.Bb2, ost:[N.Bb2,N.F3,N.D3,N.F3], mel:[[0,1.0,N.Bb5],[1.0,0.5,N.A5],[1.5,0.5,N.G5],[2.0,1.0,N.F5],[3.0,1.0,N.D5]], timp:[0], drv:3 },
+        { root:N.C3, ost:[N.C3,N.G3,N.E3,N.G3], mel:[[0,0.75,N.E5],[0.75,0.75,N.F5],[1.5,0.5,N.G5],[2.0,1.25,N.A5],[3.25,0.75,N.G5]], timp:[0,2], drv:3 },
+        { root:N.A2, ost:[N.A2,N.E3,N.Cs3,N.E3], mel:[[0,1.5,N.A5],[1.5,0.5,N.G5],[2.0,1.0,N.E5],[3.0,1.0,N.Cs5]], bell:N.E5, timp:[0,3], drv:3 },
+        // Bars 9–12: Relentless climbing fury
+        { root:N.D2, ost:[N.D3,N.A3,N.D4,N.A3], mel:[[0,1.0,N.D5],[1,0.5,N.F5],[1.5,0.5,N.A5],[2,1.0,N.D6],[3,1.0,N.C6]], timp:[0,2], drv:3 },
+        { root:N.Bb2, ost:[N.Bb2,N.F3,N.Bb3,N.F3], mel:[[0,1.0,N.Bb5],[1,0.5,N.A5],[1.5,0.5,N.G5],[2,1.0,N.F5],[3,1.0,N.Bb5]], timp:[0], drv:3 },
+        { root:N.G2, ost:[N.G2,N.D3,N.G3,N.D3], mel:[[0,1.0,N.G5],[1,0.5,N.A5],[1.5,0.5,N.Bb5],[2,1.0,N.C6],[3,1.0,N.Bb5]], timp:[0,2], drv:3 },
+        { root:N.A2, ost:[N.A2,N.E3,N.A3,N.E3], mel:[[0,1.5,N.A5],[1.5,0.5,N.G5],[2,1.0,N.F5],[3,1.0,N.E5]], bell:N.A5, timp:[0,1.5,3], drv:3 },
+        // Bars 13–16: Cathedral Breakdown — soaring tragic melody & booming bell
+        { root:N.D2, pad:[N.F3,N.A3,N.D4,N.F4], mel:[[0,2.5,N.A5],[2.5,0.75,N.G5],[3.25,0.75,N.F5]], bell:N.D4, timp:[0], drv:1 },
+        { root:N.C3, pad:[N.E3,N.G3,N.C4,N.E4], mel:[[0,2.0,N.G5],[2.0,1.0,N.E5],[3.0,1.0,N.C5]], timp:[0,2.5], drv:1 },
+        { root:N.Bb2, pad:[N.D3,N.F3,N.Bb3,N.D4], mel:[[0,2.5,N.F5],[2.5,0.75,N.G5],[3.25,0.75,N.A5]], bell:N.Bb4, timp:[0], drv:1 },
+        { root:N.A2, pad:[N.Cs3,N.E3,N.A3,N.Cs4], mel:[[0,2.0,N.E5],[2.0,1.0,N.Cs5],[3.0,1.0,N.A4]], timp:[0,1.5,2.5,3.5], drv:2 },
+        // Bars 17–20: Double-octave heroic counterstrike
+        { root:N.F2, ost:[N.F3,N.C4,N.A3,N.C4], mel:[[0,1.0,N.F5],[1,0.5,N.A5],[1.5,0.5,N.C6],[2,1.25,N.A5],[3.25,0.75,N.G5]], timp:[0,2], drv:3 },
+        { root:N.C3, ost:[N.C3,N.G3,N.E3,N.G3], mel:[[0,1.0,N.G5],[1,0.5,N.E5],[1.5,0.5,N.C5],[2,1.0,N.G5],[3,1.0,N.A5]], timp:[0], drv:3 },
+        { root:N.Bb2, ost:[N.Bb2,N.F3,N.D3,N.F3], mel:[[0,1.5,N.Bb5],[1.5,0.5,N.A5],[2,1.0,N.G5],[3,1.0,N.F5]], timp:[0,2], drv:3 },
+        { root:N.A2, ost:[N.A2,N.E3,N.Cs3,N.E3], mel:[[0,1.0,N.E5],[1,1.0,N.G5],[2,1.0,N.A5],[3,1.0,N.Cs6]], bell:N.E5, timp:[0,2], drv:3 },
+        // Bars 21–24: Final climax cadence looping into Bar 1 toll
+        { root:N.G2, ost:[N.G2,N.D3,N.Bb2,N.D3], mel:[[0,1.5,N.D6],[1.5,0.5,N.C6],[2,1.0,N.Bb5],[3,1.0,N.G5]], timp:[0,2], drv:3 },
+        { root:N.D2, ost:[N.D3,N.A3,N.F3,N.A3], mel:[[0,1.5,N.A5],[1.5,0.5,N.G5],[2,1.0,N.F5],[3,1.0,N.D5]], timp:[0], drv:3 },
+        { root:N.Bb2, ost:[N.Bb2,N.F3,N.D3,N.F3], mel:[[0,1.0,N.F5],[1,1.0,N.G5],[2,1.0,N.A5],[3,1.0,N.Bb5]], timp:[0,2], drv:3 },
+        { root:N.A2, ost:[N.A2,N.E3,N.A3,N.Cs4], mel:[[0,2.0,N.A5],[2.0,2.0,N.E5]], bell:N.D5, timp:[0,1.5,2.5,3.5], drv:3 }
+      ]
+    }
   };
-  function startBgmLoop() {
-    let last = performance.now(), acc = 0;
-    bgmTimer = setInterval(() => {
-      const now = performance.now(), dt = now - last; last = now;
-      if (muted || !actx || actx.state !== 'running') return;
-      const tr = BGM[bgmMode]; if (!tr) return;
-      acc += dt;
-      if (acc >= tr.bpm) {
-        acc -= tr.bpm; const i = bgmStep % tr.notes.length;
-        if (tr.notes[i]) note(tr.notes[i], tr.bpm / 1000 * 1.15, bgmMode === 'dungeon' ? 'sine' : 'triangle', bgmMode === 'town' ? 0.013 : 0.017);
-        if (tr.bass[i]) note(tr.bass[i], tr.bpm / 1000 * 1.8, 'triangle', 0.018);
-        bgmStep++;
+  function scheduleBgmBar(trackKey, barIdx, t0) {
+    const tr = BGM_SCORES[trackKey]; if (!tr) return;
+    const b = tr.bars[barIdx % tr.bars.length], bt = tr.beat, barDur = bt * 4;
+    if (trackKey === 'town') {
+      // Plucked upright bass on beats 1 & 3
+      if (b.bass[0]) playBassPluck(b.bass[0], t0, bt * 2.1, 0.09);
+      if (b.bass[1]) playBassPluck(b.bass[1], t0 + bt * 2, bt * 2.0, 0.072);
+      // Warm soft viola pad
+      if (b.pad) b.pad.forEach((f, idx) => playStringVoice(f, t0 + idx * 0.025, barDur, 0.022, { dry: bgmDry, wetBus: bgmWet, attack: 0.42, release: 0.65, cutLo: 340, cutHi: 1050, detunes: [-6, 6] }));
+      // Gentle rolling lute/harp arpeggio
+      if (b.arp) b.arp.forEach((f, i) => playHarpPluck(f, t0 + i * (barDur / b.arp.length), bt * 1.55, 0.028, bgmDry, bgmWet));
+      // Singing pastoral flute melody (doubled softly by strings on B section!)
+      if (b.mel) b.mel.forEach(([off, len, freq]) => {
+        const nt = t0 + off * bt, nd = len * bt;
+        playFluteVoice(freq, nt, nd, b.str ? 0.068 : 0.074, bgmDry, bgmWet);
+        if (b.str) playStringVoice(freq * 0.5, nt, nd, 0.036, { dry: bgmDry, wetBus: bgmWet, attack: Math.min(0.16, nd * 0.3), release: 0.32, cutLo: 420, cutHi: 1650, detunes: [-5, 5] });
+      });
+      if (b.chime) playMusicBox(b.chime, t0, bt * 2.6, 0.026, bgmDry, bgmWet);
+    } else if (trackKey === 'dungeon') {
+      // Antique clockwork ticking pulse
+      for (let i = 0; i < 4; i++) {
+        playDrumHit('tick', t0 + i * bt, i % 2 === 0 ? 0.018 : 0.012, bgmDry, bgmWet);
+        if (i === 1 || i === 3) playDrumHit('tick', t0 + (i + 0.5) * bt, 0.008, bgmDry, bgmWet);
       }
-    }, 35);
+      if (b.bass?.[0]) playStringVoice(b.bass[0], t0, barDur, 0.068, { dry: bgmDry, wetBus: bgmWet, attack: 0.45, release: 0.85, cutLo: 150, cutHi: 420, detunes: [-6, 6], vibDepth: 0.5 });
+      if (b.pad) b.pad.forEach((f, idx) => playStringVoice(f, t0 + idx * 0.04, barDur, 0.024, { dry: bgmDry, wetBus: bgmWet, attack: 0.55, release: 0.9, cutLo: 280, cutHi: 860, detunes: [-8, 8], vibRate: 4.1 }));
+      if (b.mbox) b.mbox.forEach(([off, freq]) => playMusicBox(freq, t0 + off * bt, bt * 2.2, 0.032, bgmDry, bgmWet));
+      if (b.cello) b.cello.forEach(([off, len, freq]) => playStringVoice(freq, t0 + off * bt, len * bt, 0.066, { dry: bgmDry, wetBus: bgmWet, lead: true, attack: 0.22, release: 0.48, cutLo: 300, cutHi: 1450, vibRate: 4.8, vibDepth: freq * 0.006 }));
+      if (b.bell) playBellOvertone(b.bell, t0, barDur * 1.45, 0.036, bgmDry, bgmWet);
+    } else if (trackKey === 'battle' || trackKey === 'boss') {
+      const isBoss = trackKey === 'boss';
+      // Driving bass & rhythmic string ostinato (eighth notes)
+      if (b.root) {
+        for (let i = 0; i < 8; i++) {
+          const accent = i === 0 || i === 3 || i === 6;
+          playBassPluck(i % 4 === 2 ? b.root * 1.5 : b.root, t0 + i * bt * 0.5, bt * 0.52, accent ? 0.088 : 0.062, bgmDry, bgmWet);
+        }
+      }
+      if (b.ost) {
+        for (let i = 0; i < 8; i++) {
+          const f = b.ost[i % b.ost.length];
+          playStringVoice(f, t0 + i * bt * 0.5, bt * 0.42, isBoss ? 0.034 : 0.028, { dry: bgmDry, wetBus: bgmWet, attack: 0.018, release: 0.1, cutLo: 420, cutHi: isBoss ? 1950 : 1650, detunes: [-6, 6] });
+        }
+      }
+      if (b.pad) b.pad.forEach((f, idx) => playStringVoice(f, t0 + idx * 0.015, barDur, isBoss ? 0.028 : 0.02, { dry: bgmDry, wetBus: bgmWet, attack: 0.2, release: 0.4, cutLo: 340, cutHi: 1200, detunes: [-7, 7] }));
+      // Crisp battle percussion groove
+      const drv = b.drv || 1;
+      for (let i = 0; i < 4; i++) {
+        if (i === 0 || i === 2 || (drv >= 2 && i === 3 && barIdx % 2 === 1)) playDrumHit('kick', t0 + i * bt, isBoss ? 0.115 : 0.095, bgmDry, bgmWet);
+        if (i === 1 || i === 3) playDrumHit('snare', t0 + i * bt, drv >= 2 ? 0.044 : 0.028, bgmDry, bgmWet);
+        if (drv >= 2) { playDrumHit('hat', t0 + i * bt, 0.016, bgmDry, bgmWet); playDrumHit('hat', t0 + (i + 0.5) * bt, 0.022, bgmDry, bgmWet); }
+      }
+      if (b.timp) b.timp.forEach(off => playDrumHit('timpani', t0 + off * bt, 0.13, bgmDry, bgmWet));
+      // Soaring hero/boss lead melody!
+      if (b.mel) b.mel.forEach(([off, len, freq]) => {
+        const nt = t0 + off * bt, nd = len * bt;
+        playStringVoice(freq, nt, nd, drv >= 3 ? (isBoss ? 0.092 : 0.084) : 0.072, { dry: bgmDry, wetBus: bgmWet, lead: true, attack: Math.min(0.06, nd * 0.2), release: Math.min(0.24, nd * 0.4), cutLo: 760, cutHi: isBoss ? 4100 : 3700, vibRate: 5.5, vibDepth: freq * 0.007 });
+        if (drv >= 3) {
+          playStringVoice(freq * 0.5, nt, nd, isBoss ? 0.048 : 0.038, { dry: bgmDry, wetBus: bgmWet, attack: Math.min(0.08, nd * 0.22), release: Math.min(0.28, nd * 0.4), cutLo: 460, cutHi: 2050, detunes: [-6, 6], vibRate: 5.2 });
+        }
+      });
+      if (b.bell) playBellOvertone(b.bell, t0, barDur * 1.4, 0.045, bgmDry, bgmWet);
+    }
   }
-  const setBgm = m => { if (bgmMode !== m) { bgmMode = m; bgmStep = 0; } };
+  function startBgmLoop() {
+    if (!actx || actx.state !== 'running') return;
+    ensureThemeBus();
+    if (!bgmMaster || bgmActive) return;
+    const tr = BGM_SCORES[bgmMode] || BGM_SCORES.town;
+    try {
+      const t = actx.currentTime;
+      bgmMaster.gain.cancelScheduledValues(t);
+      bgmMaster.gain.setValueAtTime(0.0001, t);
+      bgmMaster.gain.linearRampToValueAtTime(muted ? 0.0001 : tr.vol, t + 0.36);
+    } catch (_) {}
+    bgmActive = true;
+    bgmBar = 0;
+    bgmNextTime = actx.currentTime + 0.06;
+    if (bgmTimer) clearInterval(bgmTimer);
+    const pump = () => {
+      if (!bgmActive || !actx || actx.state !== 'running' || mode === 'intro' || mode === 'title') return;
+      const curTr = BGM_SCORES[bgmMode]; if (!curTr) return;
+      if (bgmNextTime < actx.currentTime - 0.05) bgmNextTime = actx.currentTime + 0.08;
+      while (bgmNextTime < actx.currentTime + 0.85) {
+        scheduleBgmBar(bgmMode, bgmBar, bgmNextTime);
+        bgmNextTime += curTr.beat * 4;
+        bgmBar = (bgmBar + 1) % curTr.bars.length;
+      }
+    };
+    pump();
+    bgmTimer = setInterval(pump, 180);
+  }
+  function stopBgm(fadeSec = 0.26) {
+    bgmActive = false;
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    if (actx && bgmMaster) {
+      try {
+        const t = actx.currentTime;
+        bgmMaster.gain.cancelScheduledValues(t);
+        bgmMaster.gain.setValueAtTime(Math.max(0.0001, bgmMaster.gain.value), t);
+        bgmMaster.gain.exponentialRampToValueAtTime(0.0001, t + fadeSec);
+      } catch (_) {}
+    }
+  }
+  const setBgm = m => {
+    if (bgmMode === m && bgmActive) return;
+    bgmMode = m; bgmBar = 0;
+    if (!actx || actx.state !== 'running') return;
+    if (mode === 'intro' || mode === 'title') return;
+    stopBgm(0.18);
+    setTimeout(() => { if (bgmMode === m && mode !== 'intro' && mode !== 'title') startBgmLoop(); }, 160);
+  };
 
   const ELEMENTS = {
     phy:{name:'PHY',col:'#f6f3e8'}, fire:{name:'FIRE',col:'#f08a5d'}, ice:{name:'ICE',col:'#85c9fa'},
@@ -374,7 +975,9 @@
   let party = createParty(), gold = 120, cp = 15, inventory = { tonic: 4 };
   let ownedGear = ['sunblade','astrolabe','brassbell','linen','none_rel'], unlockedNodes = {};
   let flags = { metElder:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false };
-  let mode = 'title', curMapId = 'town', doorCooldown = 0;
+  let mode = 'intro', curMapId = 'town', doorCooldown = 0;
+  let introTime = 0, introEnding = false;
+  const INTRO_DURATION = 11.4;
   let player = { x: 11.5, y: 12.2, dir: 'u', step: 0, moving: false };
   let trail = [];
   const resetTrail = (x, y) => { trail = Array.from({ length: 28 }, (_, i) => ({ x, y: y + Math.min(1.2, i * 0.045), dir: 'u', step: 0 })); };
@@ -509,12 +1112,12 @@
       sum.classList.add('show');
       cont.style.display = 'block';
       start.textContent = 'NEW GAME';
-      start.className = 'btn';
+      start.className = 'btn title-cta';
     } else {
       sum.classList.remove('show');
       cont.style.display = 'none';
-      start.textContent = 'BEGIN JOURNEY';
-      start.className = 'btn gold';
+      start.textContent = 'NEW GAME';
+      start.className = 'btn gold title-cta';
     }
   }
 
@@ -1343,11 +1946,19 @@ function drawCottage25D(c, ct) {
   }
 const keys = {};
   window.addEventListener('keydown', e => {
+    if (mode === 'intro') {
+      if (['Enter','Space','Escape'].includes(e.code)) {
+        e.preventDefault();
+        unlockAudio();
+        finishIntro();
+      }
+      return;
+    }
     if (mode === 'title' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); if (readSavedGame()) continueJourney(); else beginJourney(); return; }
     if (e.code === 'Escape') {
-      if (document.getElementById('equipOverlay').classList.contains('open')) { closeEquipPicker(); return; }
-      if (document.getElementById('menuOverlay').classList.contains('open')) { document.getElementById('menuOverlay').classList.remove('open'); return; }
-      if (document.getElementById('shopOverlay').classList.contains('open')) { document.getElementById('shopOverlay').classList.remove('open'); return; }
+      if (document.getElementById('equipOverlay').classList.contains('open')) { sfx.menuClose(); closeEquipPicker(); return; }
+      if (document.getElementById('menuOverlay').classList.contains('open')) { sfx.menuClose(); document.getElementById('menuOverlay').classList.remove('open'); return; }
+      if (document.getElementById('shopOverlay').classList.contains('open')) { sfx.menuClose(); document.getElementById('shopOverlay').classList.remove('open'); return; }
     }
     if (mode === 'battle' && battle && !battle.ending) {
       if (['Digit1','Digit2','Digit3','Digit4'].includes(e.code)) {
@@ -1389,7 +2000,13 @@ const keys = {};
 
   const joy = { active: false, id: null, ox: 0, oy: 0, px: 0, py: 0, vx: 0, vy: 0, moved: false };
   canvas.addEventListener('pointerdown', e => {
+    const wasLocked = !actx || actx.state !== 'running';
     unlockAudio();
+    if (mode === 'intro') {
+      // First tap enables sound without skipping; once sound is on (or muted), tap advances to title
+      if (!wasLocked || muted) finishIntro();
+      return;
+    }
     if (mode !== 'explore' || dialogOpen || anyModalOpen() || joy.id !== null) return;
     joy.id = e.pointerId; joy.ox = joy.px = e.clientX; joy.oy = joy.py = e.clientY;
     joy.vx = 0; joy.vy = 0; joy.active = true; joy.moved = false;
@@ -1759,7 +2376,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   }
   const anyModalOpen = () => ['menuOverlay','equipOverlay','shopOverlay','resultOverlay','endOverlay','titleOverlay'].some(id => document.getElementById(id).classList.contains('open'));
 
-  function openShop() { joy.active=false; joy.id=null; document.getElementById('shopOverlay').classList.add('open'); renderShop(); }
+  function openShop() { joy.active=false; joy.id=null; document.getElementById('shopOverlay').classList.add('open'); sfx.menuOpen(); renderShop(); }
   function renderShop() {
     document.getElementById('shopGold').textContent=`${gold} G`; const body=document.getElementById('shopBody'); body.innerHTML='';
     SHOP_STOCK.forEach(id => {
@@ -1771,7 +2388,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     const tR=document.createElement('div'); tR.className='row-card'; tR.innerHTML=`<div><b>Sun Tonic ×1</b><div class="sub">Restores 70 HP to party in camp. (Have ${inventory.tonic})</div></div>`;
     const tB=document.createElement('button'); tB.type='button'; tB.className='btn teal'; tB.textContent='25 G'; tB.disabled=gold<25; tB.addEventListener('click',()=>{gold-=25;inventory.tonic++;sfx.buy();saveGame(false);renderShop();}); tR.appendChild(tB); body.appendChild(tR);
   }
-  document.getElementById('btnCloseShop').addEventListener('click', () => document.getElementById('shopOverlay').classList.remove('open'));
+  document.getElementById('btnCloseShop').addEventListener('click', () => { sfx.menuClose(); document.getElementById('shopOverlay').classList.remove('open'); });
 
   let menuTab='gear', equipCtx=null;
   const SLOT_LABELS = { weapon: 'Weapon', armor: 'Armor', relic: 'Relic' };
@@ -1803,7 +2420,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     document.getElementById('equipSub').textContent = `Choose ${SLOT_LABELS[slot].toLowerCase()} from inventory (${opts.length} available)`;
     renderEquipPicker();
     document.getElementById('equipOverlay').classList.add('open');
-    sfx.click();
+    sfx.menuOpen();
   }
   function renderEquipPicker() {
     if (!equipCtx) return;
@@ -1851,22 +2468,22 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     if (changed) {
       h.eq[slot] = selectedId;
       if (h.hp > getMaxHp(h)) h.hp = getMaxHp(h);
-      sfx.buy();
+      sfx.confirm();
       saveGame(false);
       toast(`${h.name} equipped ${EQUIPMENT[selectedId].name}!`);
     } else {
-      sfx.click();
+      sfx.menuClose();
     }
     closeEquipPicker();
     renderMenu();
   }
-  document.getElementById('btnEquipCancel').addEventListener('click', () => { sfx.click(); closeEquipPicker(); });
+  document.getElementById('btnEquipCancel').addEventListener('click', () => { sfx.menuClose(); closeEquipPicker(); });
   document.getElementById('btnEquipConfirm').addEventListener('click', confirmEquip);
   document.getElementById('equipOverlay').addEventListener('click', e => {
-    if (e.target === e.currentTarget) { sfx.click(); closeEquipPicker(); }
+    if (e.target === e.currentTarget) { sfx.menuClose(); closeEquipPicker(); }
   });
 
-  function openMenu() { joy.active=false; joy.id=null; updateSaveControls(); document.getElementById('menuOverlay').classList.add('open'); renderMenu(); }
+  function openMenu() { joy.active=false; joy.id=null; updateSaveControls(); document.getElementById('menuOverlay').classList.add('open'); sfx.menuOpen(); renderMenu(); }
   function updateSaveControls() {
     updateSaveNote();
     const lb = document.getElementById('btnLoadSave');
@@ -1912,7 +2529,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   }
   document.getElementById('btnManualSave').addEventListener('click', () => {
     if (saveGame(false)) {
-      sfx.chest();
+      sfx.confirm();
       const el = document.getElementById('menuSaveNote');
       if (el) {
         el.textContent = 'Saved just now!';
@@ -1929,15 +2546,15 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   document.getElementById('btnLoadSave').addEventListener('click', () => {
     const sv = readSavedGame();
     if (!sv || !applySavedGame(sv)) { toast('No saved game found.'); return; }
-    sfx.shift();
+    sfx.confirm();
     closeEquipPicker();
     document.getElementById('menuOverlay').classList.remove('open');
     setBgm(curMapId === 'dungeon' ? 'dungeon' : 'town');
     toast('Save loaded!');
   });
   document.getElementById('btnMenu').addEventListener('click', openMenu);
-  document.getElementById('btnCloseMenu').addEventListener('click', () => { closeEquipPicker(); document.getElementById('menuOverlay').classList.remove('open'); });
-  document.querySelectorAll('[data-mtab]').forEach(b=>b.addEventListener('click',()=>{menuTab=b.dataset.mtab;renderMenu();}));
+  document.getElementById('btnCloseMenu').addEventListener('click', () => { sfx.menuClose(); closeEquipPicker(); document.getElementById('menuOverlay').classList.remove('open'); });
+  document.querySelectorAll('[data-mtab]').forEach(b=>b.addEventListener('click',()=>{if(menuTab!==b.dataset.mtab){menuTab=b.dataset.mtab;sfx.tab();renderMenu();}else sfx.click();}));
 
   let battle=null, waitSlow=true, hitstop=0, bPopups=[], bVfx=[], bSparks=[], stepDust=[], dustTimer=0, lastUiSig='';
   function spawnBurstSparks(x, y, col, count = 10, spd = 160) {
@@ -1976,7 +2593,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     battle.foes.forEach((f,idx)=>{
       const c=document.createElement('div'); c.className='win e-card'+(f.hp<=0?' dead':'')+(battle.targetIdx===idx?' target':'')+(f.staggered?' staggered':''); c.dataset.eidx=idx;
       c.innerHTML=`<div class="e-head"><span>${f.boss?'★ ':''}${f.name}</span><span class="e-weak">WK: ${f.weak.map(w=>w.toUpperCase()).join('/')}</span></div><div class="bar-bg"><div class="bar-fill e-hp"></div></div><div class="chain-row"><div class="bar-bg" style="flex:1;margin:0"><div class="bar-fill e-ch"></div></div><span class="chain-pct e-ch-txt"></span></div><div class="e-tele" style="display:none"></div><div class="e-exp" style="display:none;font-size:8px;color:var(--violet)"></div>`;
-      c.addEventListener('click',()=>{if(f.hp>0){battle.targetIdx=idx;lastUiSig='';}}); ec.appendChild(c);
+      c.addEventListener('click',()=>{if(f.hp>0){battle.targetIdx=idx;sfx.click();lastUiSig='';}}); ec.appendChild(c);
     });
     const pr=document.getElementById('partyRow'); pr.innerHTML=''; const pd=PARADIGMS[battle.paradigmIdx];
     party.forEach((h,i)=>{
@@ -2039,9 +2656,9 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   }
   document.getElementById('btnDualTech').addEventListener('click',fireDualTech);
   function executeHeroQueue(hi){const h=party[hi];if(!h||!h.queue.length||h.hp<=0)return;const c=h.queue.reduce((s,k)=>s+SKILLS[k].pip,0);if(h.atb<c)return;h.atb-=c;h.queue.forEach(k=>battle.execQueue.push({heroIdx:hi,skillKey:k,targetIdx:battle.targetIdx}));h.queue=[];const nx=party.findIndex((p,i)=>i!==hi&&p.hp>0&&p.atb>=1);if(nx>=0)battle.selectedHero=nx;lastUiSig='';}
-  document.getElementById('btnQClear').addEventListener('click',()=>{if(battle){party[battle.selectedHero].queue=[];lastUiSig='';}});
-  document.getElementById('btnQExec').addEventListener('click',()=>{if(battle)executeHeroQueue(battle.selectedHero);});
-  document.getElementById('btnWaitMode').addEventListener('click',e=>{waitSlow=!waitSlow;e.currentTarget.textContent=waitSlow?'SLOW':'LIVE';e.currentTarget.classList.toggle('teal',waitSlow);});
+  document.getElementById('btnQClear').addEventListener('click',()=>{if(battle){party[battle.selectedHero].queue=[];sfx.menuClose();lastUiSig='';}});
+  document.getElementById('btnQExec').addEventListener('click',()=>{if(battle){sfx.confirm();executeHeroQueue(battle.selectedHero);}});
+  document.getElementById('btnWaitMode').addEventListener('click',e=>{waitSlow=!waitSlow;sfx.click();e.currentTarget.textContent=waitSlow?'SLOW':'LIVE';e.currentTarget.classList.toggle('teal',waitSlow);});
   function triggerStagger(f,pos){f.staggered=true;f.staggerTimer=11;f.charging=false;f.chargeTimer=0;hitstop=0.14;shakeTime=0.36;shakeMag=9;sfx.stagger();spawnSlashVfx(pos.x,pos.y,'#f5ca72','shatter');spawnBurstSparks(pos.x,pos.y,'#f5ca72',20,230);showBanner('STAGGER BREAK!','#e88e48');addBPop(pos.x,pos.y-38,'BREAK!','#e88e48',18);}
   function applySkillAction(a){
     const h=party[a.heroIdx], sk=SKILLS[a.skillKey], pd=PARADIGMS[battle.paradigmIdx]; if(h.hp<=0)return; h.actionAnim=0.35;
@@ -2106,7 +2723,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     document.getElementById('resTitle').textContent='VICTORY!'; document.getElementById('resBody').innerHTML=`<span style="color:var(--gold)">+${xpG} XP</span> · <span style="color:var(--teal)">+${cpG} CP</span> · <span style="color:var(--amber)">+${gG} G</span>`+(lvUps.length?`<br><b style="color:var(--mint)">LEVEL UP: ${lvUps.join(', ')}</b>`:'<br><span style="color:var(--dim)">Spend CP in Menu → Growth to unlock upgrades!</span>'); document.getElementById('resultOverlay').classList.add('open'); battle=null;
   }
   const restoreExploreHud=()=>{mode='explore';setBgm(curMapId==='dungeon'?'dungeon':'town');document.getElementById('exploreHud').classList.add('open');};
-  document.getElementById('btnResCont').addEventListener('click',()=>{document.getElementById('resultOverlay').classList.remove('open');restoreExploreHud();});
+  document.getElementById('btnResCont').addEventListener('click',()=>{sfx.click();document.getElementById('resultOverlay').classList.remove('open');restoreExploreHud();});
 
   function drawBattle(){
     const bg=ctx.createLinearGradient(0,0,0,viewH);
@@ -2143,34 +2760,264 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     if(battle.shiftFlash>0){ctx.strokeStyle='#f5ca72';ctx.lineWidth=10;ctx.globalAlpha=battle.shiftFlash;ctx.strokeRect(0,0,viewW,viewH);ctx.globalAlpha=1;}
   }
 
+  const introCaptionEl = document.getElementById('introCaption');
+  let lastIntroCaption = '';
+  const INTRO_CAPTIONS = [
+    [0.55, 3.65, 'Beneath Millhaven, the Sunken Bell still tolls.'],
+    [4.25, 7.45, 'Three bearers wake as the solstice rift widens.'],
+    [8.15, 11.05, 'Strike the balance. Shatter the hollow chime.']
+  ];
+  function setIntroCaption(text) {
+    if (text === lastIntroCaption) return;
+    lastIntroCaption = text;
+    if (text) { introCaptionEl.textContent = text; introCaptionEl.classList.add('show'); }
+    else introCaptionEl.classList.remove('show');
+  }
+  function finishIntro() {
+    if (introEnding || mode === 'title' || mode === 'explore' || mode === 'battle') return;
+    introEnding = true;
+    setIntroCaption('');
+    const ih = document.getElementById('introHud');
+    ih.classList.add('leaving');
+    mode = 'title';
+    document.getElementById('titleOverlay').classList.add('open');
+    document.getElementById('titleTopBar').classList.add('open');
+    updateAudioBtns();
+    setTimeout(() => { ih.classList.remove('open'); ih.classList.remove('leaving'); introEnding = false; }, 680);
+  }
+  function startIntro() {
+    introTime = 0; introEnding = false; lastIntroCaption = '';
+    mode = 'intro'; curMapId = 'town';
+    document.getElementById('titleOverlay').classList.remove('open');
+    document.getElementById('titleTopBar').classList.remove('open');
+    const ih = document.getElementById('introHud');
+    ih.classList.remove('leaving'); ih.classList.add('open');
+    setIntroCaption('');
+    updateAudioBtns();
+    if (actx && actx.state === 'running') startTitleTheme();
+  }
+  function drawEmbers(count, speed, t, warmCol, coolCol, alpha = 1) {
+    ctx.save();
+    for (let i = 0; i < count; i++) {
+      const s = i * 91.7 + 13;
+      const ex = ((s * 3.7 + Math.sin(t * 0.65 + i) * 38 + t * (10 + (i % 4) * 5)) % (viewW + 40) + viewW + 40) % (viewW + 40) - 20;
+      const ey = ((s * 7.3 - t * speed * (0.7 + (i % 5) * 0.16)) % (viewH + 30) + viewH + 30) % (viewH + 30) - 15;
+      const pulse = (0.25 + 0.65 * Math.abs(Math.sin(t * 1.9 + i * 1.3))) * alpha;
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = i % 3 === 0 ? coolCol : warmCol;
+      const r = 1.2 + (i % 3) * 0.9;
+      ctx.beginPath(); ctx.arc(ex, ey, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawRiftSky(alpha, t) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+    sky.addColorStop(0, '#0d0914'); sky.addColorStop(0.42, '#211526'); sky.addColorStop(0.74, '#4c2c1d'); sky.addColorStop(1, '#18100b');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, viewW, viewH);
+    // Faint stars
+    for (let i = 0; i < 42; i++) {
+      const sx = ((i * 173.3) % 1000) / 1000 * viewW;
+      const sy = ((i * 97.1) % 520) / 1000 * viewH;
+      ctx.globalAlpha = alpha * (0.28 + 0.52 * Math.abs(Math.sin(t * 1.4 + i)));
+      ctx.fillStyle = i % 4 === 0 ? '#9be7f2' : '#fff0c8';
+      ctx.fillRect(sx, sy, i % 5 === 0 ? 2.2 : 1.4, i % 5 === 0 ? 2.2 : 1.4);
+    }
+    ctx.globalAlpha = alpha;
+    // Giant clockwork gears emerging from dusk mist
+    const minDim = Math.min(viewW, viewH);
+    ctx.save(); ctx.globalAlpha = alpha * 0.24;
+    drawGear(ctx, viewW * 0.5, viewH * 0.42, minDim * 0.34, 16, t * 0.14, '#cf9844', '#160f11');
+    drawGear(ctx, viewW * 0.2, viewH * 0.33, minDim * 0.18, 11, -t * 0.22, '#9a6838', '#160f11');
+    drawGear(ctx, viewW * 0.82, viewH * 0.36, minDim * 0.21, 12, -t * 0.18, '#b8843f', '#160f11');
+    ctx.restore();
+    // Solstice Rift vertical tear
+    const cx = viewW * 0.5, cy = viewH * 0.42;
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, minDim * 0.46);
+    rg.addColorStop(0, 'rgba(255,232,168,0.88)');
+    rg.addColorStop(0.28, 'rgba(108,220,212,0.38)');
+    rg.addColorStop(0.65, 'rgba(232,142,72,0.12)');
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(cx, cy, minDim * 0.46, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    const sway = Math.sin(t * 1.6) * 5;
+    ctx.moveTo(cx, viewH * 0.08);
+    ctx.quadraticCurveTo(cx + 18 + sway, cy - 28, cx + 6, cy + 48);
+    ctx.quadraticCurveTo(cx + 2, cy + minDim * 0.24, cx, viewH * 0.78);
+    ctx.quadraticCurveTo(cx - 16 - sway, cy + 16, cx - 8, cy - 34);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,244,204,0.82)'; ctx.fill();
+    ctx.restore();
+    // Expanding bell soundwave rings
+    for (let k = 0; k < 3; k++) {
+      const p = ((t * 0.45 + k / 3) % 1);
+      ctx.save(); ctx.globalAlpha = alpha * (1 - p) * 0.42;
+      ctx.strokeStyle = k % 2 === 0 ? '#f5ca72' : '#6cdcd4';
+      ctx.lineWidth = 2.2 * (1 - p) + 0.6;
+      ctx.beginPath(); ctx.arc(cx, cy + 4, 24 + p * minDim * 0.48, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // Silhouetted Sunken Bell suspended in the rift
+    ctx.save(); ctx.translate(cx, cy + Math.sin(t * 1.4) * 4); ctx.rotate(Math.sin(t * 1.15) * 0.08);
+    const bs = minDim / 380;
+    ctx.strokeStyle = '#f5ca72'; ctx.lineWidth = 2 * bs;
+    ctx.fillStyle = '#18100c';
+    ctx.beginPath();
+    ctx.moveTo(-18 * bs, -42 * bs); ctx.lineTo(18 * bs, -42 * bs);
+    ctx.quadraticCurveTo(26 * bs, -10 * bs, 38 * bs, 22 * bs);
+    ctx.lineTo(-38 * bs, 22 * bs);
+    ctx.quadraticCurveTo(-26 * bs, -10 * bs, -18 * bs, -42 * bs);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#6cdcd4'; ctx.globalAlpha = alpha * (0.65 + Math.sin(t * 4) * 0.25);
+    ctx.beginPath(); ctx.ellipse(0, -10 * bs, 7 * bs, 11 * bs, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#f5ca72'; ctx.beginPath(); ctx.arc(Math.sin(t * 1.8) * 8 * bs, 28 * bs, 7 * bs, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Distant silhouetted ridges
+    ctx.fillStyle = '#140e0b';
+    ctx.beginPath(); ctx.moveTo(0, viewH); ctx.lineTo(0, viewH * 0.72);
+    ctx.lineTo(viewW * 0.14, viewH * 0.62); ctx.lineTo(viewW * 0.28, viewH * 0.70);
+    ctx.lineTo(viewW * 0.42, viewH * 0.64); ctx.lineTo(viewW * 0.56, viewH * 0.73);
+    ctx.lineTo(viewW * 0.74, viewH * 0.59); ctx.lineTo(viewW * 0.89, viewH * 0.69);
+    ctx.lineTo(viewW, viewH * 0.63); ctx.lineTo(viewW, viewH); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawHeroesTableau(alpha, t) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+    sky.addColorStop(0, '#100c14'); sky.addColorStop(0.52, '#30201f'); sky.addColorStop(0.8, '#5a3620'); sky.addColorStop(1, '#1a120d');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, viewW, viewH);
+    const minDim = Math.min(viewW, viewH);
+    // Warm clockwork halo behind the three bearers
+    ctx.save(); ctx.globalAlpha = alpha * 0.3;
+    drawGear(ctx, viewW * 0.5, viewH * 0.54, minDim * 0.36, 18, t * 0.16, '#f5ca72', '#261712');
+    ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const hg = ctx.createRadialGradient(viewW * 0.5, viewH * 0.58, 12, viewW * 0.5, viewH * 0.58, minDim * 0.55);
+    hg.addColorStop(0, 'rgba(255,212,126,0.52)'); hg.addColorStop(0.5, 'rgba(108,220,212,0.18)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, viewW, viewH);
+    ctx.restore();
+    // Stone ridge foreground
+    const gy = viewH * 0.66;
+    ctx.fillStyle = '#19110d';
+    ctx.beginPath(); ctx.moveTo(0, viewH); ctx.lineTo(0, gy + 18);
+    ctx.quadraticCurveTo(viewW * 0.25, gy - 12, viewW * 0.5, gy - 6);
+    ctx.quadraticCurveTo(viewW * 0.78, gy - 10, viewW, gy + 16);
+    ctx.lineTo(viewW, viewH); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(245,202,114,0.34)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, gy + 18); ctx.quadraticCurveTo(viewW * 0.25, gy - 12, viewW * 0.5, gy - 6); ctx.quadraticCurveTo(viewW * 0.78, gy - 10, viewW, gy + 16); ctx.stroke();
+    // Rowan, Lyra, and Bram standing together
+    const hs = Math.max(1.85, Math.min(3.1, minDim / 205));
+    const spread = Math.min(viewW * 0.21, 118);
+    const lineup = [
+      { id: 'lyra', x: viewW * 0.5 - spread, y: gy - 10, glow: '#6cdcd4', phase: 0.9 },
+      { id: 'rowan', x: viewW * 0.5, y: gy - 16, glow: '#f5ca72', phase: 0 },
+      { id: 'bram', x: viewW * 0.5 + spread, y: gy - 9, glow: '#e88e48', phase: 1.8 }
+    ];
+    lineup.forEach(h => {
+      ctx.save(); ctx.globalCompositeOperation = 'screen';
+      const sg = ctx.createRadialGradient(h.x, h.y + 4, 2, h.x, h.y + 4, 34 * hs);
+      sg.addColorStop(0, h.glow); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = alpha * 0.3; ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(h.x, h.y + 4, 34 * hs, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawHeroSprite(ctx, h.id, h.x, h.y, hs, Math.sin(t * 1.4 + h.phase) * 0.35, false, 0, false);
+    });
+    drawEmbers(26, 26, t, '#ffda88', '#6cdcd4', alpha);
+    ctx.restore();
+  }
+  function drawIntro(t) {
+    const cap = INTRO_CAPTIONS.find(([a, b]) => t >= a && t <= b);
+    setIntroCaption(cap ? cap[2] : '');
+    // Scene 2: 3.6 - 8.4s (Live sweeping pan over Millhaven) drawn underneath Scene 1 fade-out
+    if (t >= 3.6 && t < 8.4) {
+      const p = Math.min(1, Math.max(0, (t - 3.6) / 4.6));
+      camX = (7.4 + p * 8.2) * TILE;
+      camY = (10.6 - p * 4.9) * TILE;
+      drawExplore();
+      drawEmbers(18, 18, t, '#ffdf96', '#8bf5ec', 0.9);
+    }
+    // Scene 1: 0.0 - 4.4s (Sunken Bell & Solstice Rift — cleanly cross-dissolves out over Scene 2)
+    if (t < 4.45) {
+      const a = t < 3.6 ? 1 : Math.max(0, 1 - (t - 3.6) / 0.85);
+      drawRiftSky(a, t);
+      drawEmbers(24, 20, t, '#f5ca72', '#6cdcd4', a);
+    }
+    // Scene 3: 7.5 - 11.4s (The Three Bearers heroic ridge tableau — cross-dissolves in)
+    if (t >= 7.5) {
+      const fadeIn = Math.min(1, (t - 7.5) / 0.75);
+      drawHeroesTableau(fadeIn, t);
+    }
+    // Soft opening fade from ink + gentle transition flash at end
+    if (t < 0.7) {
+      ctx.fillStyle = `rgba(12,8,6,${1 - t / 0.7})`; ctx.fillRect(0, 0, viewW, viewH);
+    } else if (t > INTRO_DURATION - 0.55) {
+      const p = (t - (INTRO_DURATION - 0.55)) / 0.55;
+      ctx.fillStyle = `rgba(245,202,114,${p * 0.35})`; ctx.fillRect(0, 0, viewW, viewH);
+    }
+  }
+
   const toastEl=document.getElementById('toast'); let toastT=null;
   function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),1800);}
   function continueJourney(){
     const sv = readSavedGame();
     if (!sv || !applySavedGame(sv)) { beginJourney(); return; }
+    stopTitleTheme(0.65);
     document.getElementById('titleOverlay').classList.remove('open');
+    document.getElementById('titleTopBar').classList.remove('open');
     mode='explore';
     document.getElementById('exploreHud').classList.add('open');
-    try{unlockAudio();setBgm(curMapId==='dungeon'?'dungeon':'town');sfx.win();}catch(_){}
+    try{unlockAudio();setBgm(curMapId==='dungeon'?'dungeon':'town');sfx.confirm();}catch(_){}
     toast('Journey resumed!');
   }
   function beginJourney(){
     const hasSave = !!readSavedGame();
     if (hasSave) { resetGameState(); }
+    stopTitleTheme(0.65);
     document.getElementById('titleOverlay').classList.remove('open');
+    document.getElementById('titleTopBar').classList.remove('open');
     mode='explore';
     document.getElementById('exploreHud').classList.add('open');
     saveGame(false);
-    try{unlockAudio();setBgm('town');sfx.win();}catch(_){}
+    try{unlockAudio();setBgm('town');sfx.confirm();}catch(_){}
   }
   document.getElementById('btnContinue').addEventListener('click',continueJourney);
   document.getElementById('btnStart').addEventListener('click',beginJourney);
+  document.getElementById('btnSkipIntro').addEventListener('click',()=>{unlockAudio();sfx.click();finishIntro();});
+  document.getElementById('btnReplayIntro').addEventListener('click',()=>{unlockAudio();sfx.menuOpen();startIntro();});
   document.getElementById('actionPrompt').addEventListener('click',triggerInteract);
-  document.getElementById('btnPad').addEventListener('click',()=>document.getElementById('dpad').classList.toggle('show'));
-  const toggleMute=()=>{muted=!muted;['btnMute','btnBMute'].forEach(id=>document.getElementById(id).textContent=muted?'OFF':'SND');};
-  document.getElementById('btnMute').addEventListener('click',toggleMute); document.getElementById('btnBMute').addEventListener('click',toggleMute);
-  document.getElementById('btnReplay').addEventListener('click',()=>{resetGameState();saveGame(false);document.getElementById('endOverlay').classList.remove('open');mode='explore';transitionTo('town',11.5,12.2,true);document.getElementById('exploreHud').classList.add('open');});
+  document.getElementById('btnPad').addEventListener('click',()=>{sfx.click();document.getElementById('dpad').classList.toggle('show');});
+  const toggleMute=()=>{
+    if (!muted && (!actx || actx.state !== 'running')) { unlockAudio(); return; }
+    muted=!muted;
+    if (actx) {
+      const t = actx.currentTime;
+      if (themeMaster) {
+        try {
+          themeMaster.gain.cancelScheduledValues(t);
+          themeMaster.gain.setValueAtTime(Math.max(0.0001, themeMaster.gain.value), t);
+          themeMaster.gain.linearRampToValueAtTime(muted ? 0.0001 : (themeActive ? 0.62 : 0.0001), t + 0.18);
+        } catch (_) {}
+      }
+      if (bgmMaster) {
+        try {
+          const bv = (BGM_SCORES[bgmMode]?.vol) ?? 0.58;
+          bgmMaster.gain.cancelScheduledValues(t);
+          bgmMaster.gain.setValueAtTime(Math.max(0.0001, bgmMaster.gain.value), t);
+          bgmMaster.gain.linearRampToValueAtTime(muted ? 0.0001 : (bgmActive ? bv : 0.0001), t + 0.18);
+        } catch (_) {}
+      }
+    }
+    if (!muted) unlockAudio();
+    updateAudioBtns();
+  };
+  document.getElementById('btnMute').addEventListener('click',toggleMute);
+  document.getElementById('btnBMute').addEventListener('click',toggleMute);
+  document.getElementById('btnIntroMute').addEventListener('click',toggleMute);
+  document.getElementById('btnTitleMute').addEventListener('click',toggleMute);
+  document.getElementById('btnReplay').addEventListener('click',()=>{sfx.confirm();resetGameState();saveGame(false);document.getElementById('endOverlay').classList.remove('open');mode='explore';transitionTo('town',11.5,12.2,true);document.getElementById('exploreHud').classList.add('open');});
   document.getElementById('btnFreeRoam').addEventListener('click',(e)=>{
+    sfx.click();
     document.getElementById('endOverlay').classList.remove('open');
     if(e.currentTarget.dataset.mode==='retrySave'){
       const sv=readSavedGame();
@@ -2181,13 +3028,16 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     restoreExploreHud();
   });
   refreshTitleSaveUI();
+  try { unlockAudio(); } catch (_) {}
+  updateAudioBtns();
   window.addEventListener('pagehide', () => { if (mode === 'explore') saveGame(false); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'explore') saveGame(false); });
 
   let last=performance.now();
   function loop(now){
     const dt=Math.min(0.06,(now-last)/1000); last=now; animTime+=dt;
-    if(mode==='explore'||mode==='title'){if(mode==='explore')updateExplore(dt);else{camX=11.5*TILE+Math.sin(animTime*0.25)*62;camY=6.9*TILE+Math.cos(animTime*0.2)*26;}drawExplore();}
+    if(mode==='intro'){introTime+=dt;drawIntro(introTime);if(introTime>=INTRO_DURATION)finishIntro();}
+    else if(mode==='explore'||mode==='title'){if(mode==='explore')updateExplore(dt);else{camX=11.5*TILE+Math.sin(animTime*0.25)*62;camY=6.9*TILE+Math.cos(animTime*0.2)*26;}drawExplore();if(mode==='title'){ctx.save();ctx.globalAlpha=0.14;drawGear(ctx,viewW*0.5,viewH*0.28,Math.min(viewW,viewH)*0.26,14,animTime*0.12,'#f5ca72','#1a120d');ctx.restore();drawEmbers(16,14,animTime,'#f5ca72','#6cdcd4');}}
     else if(mode==='battle'){updateBattle(dt);ctx.save();if(shakeTime>0){shakeTime=Math.max(0,shakeTime-dt);ctx.translate((Math.random()-0.5)*shakeMag*2,(Math.random()-0.5)*shakeMag*2);}drawBattle();ctx.restore();}
     requestAnimationFrame(loop);
   }

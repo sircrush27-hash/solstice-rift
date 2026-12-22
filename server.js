@@ -10,6 +10,9 @@ const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 const indexHtmlPath = path.join(__dirname, 'index.html');
+const assetsDir = path.join(__dirname, 'assets');
+
+app.use('/assets', express.static(assetsDir));
 
 app.use((req, res, next) => {
   if (req.method === 'GET' || req.method === 'HEAD') {

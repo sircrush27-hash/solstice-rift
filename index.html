@@ -48,6 +48,8 @@
   .btn:hover:not(:disabled) { border-color: var(--teal); filter: brightness(1.1); box-shadow: 0 0 10px rgba(94,232,255,0.28); }
   .btn:active:not(:disabled) { transform: scale(0.96); }
   .btn:disabled { opacity: 0.4; cursor: default; }
+  button:focus-visible, .dp:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  #game.battle-hover { cursor: pointer; }
   .btn.active, .btn.gold { border-color: var(--gold); background: linear-gradient(180deg, #8a6226 0%, #442b10 100%); color: #ffebb8; }
   .btn.teal { border-color: var(--teal); background: linear-gradient(180deg, #16596e 0%, #0d2b38 100%); color: #cffaff; }
   .btn.dual { border-color: #ffbe66; background: linear-gradient(90deg, #6b244c 0%, #6b4e18 50%, #145e70 100%); color: #fff6d2; box-shadow: 0 0 14px rgba(94,232,255,0.45); }
@@ -70,11 +72,16 @@
   .dp { background: rgba(34,24,18,0.82); border: 1.5px solid rgba(226,186,118,0.75); border-radius: 7px; color: var(--text); font-size: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: none; }
   .dp:active { background: rgba(245,202,114,0.38); border-color: var(--gold); }
 
-  #dialogBox { position: fixed; left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); max-width: 650px; margin: 0 auto; z-index: 26; display: none; padding: 13px 16px; cursor: pointer; touch-action: manipulation; }
+  #dialogBox { position: fixed; left: 10px; right: 10px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); max-width: 660px; margin: 0 auto; z-index: 26; display: none; padding: 13px 16px; cursor: pointer; touch-action: manipulation; }
   #dialogBox.open { display: block; }
+  .dlg-wrap { display: flex; align-items: flex-start; gap: 12px; }
+  .dlg-body { flex: 1; min-width: 0; }
   .dlg-speaker { font-family: var(--display); color: var(--gold); font-size: 14px; font-weight: 700; margin-bottom: 4px; }
   .dlg-text { font-size: 12px; line-height: 1.5; min-height: 36px; }
   .dlg-hint { text-align: right; font-size: 9px; color: var(--teal); margin-top: 4px; }
+  .res-party { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; text-align: left; }
+  .res-hero { background: rgba(16,22,28,0.72); border: 1px solid rgba(226,186,118,0.26); border-radius: 5px; padding: 6px 8px; font-size: 9.5px; }
+  .res-hero b { font-size: 10.5px; display: block; margin-bottom: 2px; }
 
   #battleHud { position: fixed; inset: 0; z-index: 18; display: none; flex-direction: column; justify-content: space-between; pointer-events: none; padding: max(10px, env(safe-area-inset-top, 0px)) 12px calc(10px + env(safe-area-inset-bottom, 0px)); }
   #battleHud.open { display: flex; }
@@ -280,9 +287,13 @@
   .sound-prompt { animation: pulseWarn 0.9s infinite alternate; border-color: var(--teal); color: #cbfcf7; }
   .intro-caption {
     position: fixed; left: 16px; right: 16px; bottom: calc(min(11vh, 66px) + 18px + env(safe-area-inset-bottom, 0px));
-    max-width: 820px; margin: 0 auto; line-height: 1.32;
-    text-align: center; font-family: var(--display); font-size: clamp(13px, 2.5vw, 19px); letter-spacing: 0.05em;
-    color: var(--text); text-shadow: 0 2px 10px rgba(0,0,0,0.92), 0 0 22px rgba(245,202,114,0.35);
+    width: fit-content; max-width: min(820px, calc(100vw - 32px)); margin: 0 auto; padding: 8px 18px;
+    border-radius: 8px; background: rgba(10, 7, 5, 0.72); border: 1px solid rgba(245, 202, 114, 0.28);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.58);
+    line-height: 1.34; text-align: center; font-family: var(--display); font-weight: 700;
+    font-size: clamp(13px, 2.5vw, 19px); letter-spacing: 0.04em; color: #fff6e6;
+    -webkit-text-stroke: 0.6px rgba(0, 0, 0, 0.72); paint-order: stroke fill;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.95), 0 0 10px rgba(0,0,0,0.85);
     opacity: 0; transform: translateY(6px); transition: opacity 0.45s ease, transform 0.45s ease; pointer-events: none;
   }
   .intro-caption.show { opacity: 1; transform: translateY(0); }
@@ -311,7 +322,7 @@
   <button type="button" class="dp" data-dir="l">◄</button><button type="button" class="dp" id="dpAct" style="font-size:10px;color:var(--gold)">ACT</button><button type="button" class="dp" data-dir="r">►</button>
   <div></div><button type="button" class="dp" data-dir="d">▼</button><div></div>
 </div>
-<div class="win" id="dialogBox"><div class="dlg-speaker" id="dlgSpeaker"></div><div class="dlg-text" id="dlgText"></div><div class="dlg-hint">TAP / SPACE ▸</div></div>
+<div class="win" id="dialogBox"><div class="dlg-wrap"><canvas class="hero-portrait xs" id="dlgPortrait" width="96" height="96" style="display:none"></canvas><div class="dlg-body"><div class="dlg-speaker" id="dlgSpeaker"></div><div class="dlg-text" id="dlgText"></div></div></div><div class="dlg-hint" id="dlgHint">TAP / SPACE ▸</div></div>
 <div id="battleHud">
   <div class="b-top">
     <div class="turn-strip" id="turnStrip"><span class="turn-lbl">Turn</span></div>
@@ -342,7 +353,7 @@
   <button type="button" class="btn" id="btnReplayIntro">INTRO</button>
   <button type="button" class="btn" id="btnTitleMute">SND</button>
 </div>
-<div class="overlay open" id="titleOverlay"><div class="win modal-card title-card"><h1>SOLSTICE RIFT</h1><div class="title-sub">THE SUNKEN BELL</div><div class="title-rule"></div><div class="save-summary" id="saveSummary"></div><div class="title-btns"><button type="button" class="btn gold title-cta" id="btnContinue" style="display:none">CONTINUE</button><button type="button" class="btn gold title-cta" id="btnStart">NEW GAME</button></div><div style="font-size:9px;color:var(--dim);letter-spacing:0.04em">Tap to start · Drag to move · WASD + Space</div></div></div>
+<div class="overlay open" id="titleOverlay"><div class="win modal-card title-card"><h1>SOLSTICE RIFT</h1><div class="title-sub">THE SUNKEN BELL</div><div class="title-rule"></div><div class="save-summary" id="saveSummary"></div><div class="title-btns"><button type="button" class="btn gold title-cta" id="btnContinue" style="display:none">CONTINUE</button><button type="button" class="btn gold title-cta" id="btnStart">NEW GAME</button></div><div style="font-size:9px;color:var(--dim);letter-spacing:0.04em">Tap to start · Drag or WASD to move · Space interact · I menu</div></div></div>
 <div class="overlay" id="menuOverlay"><div class="win modal-card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--display);font-size:17px;color:var(--gold);font-weight:700">Camp Menu</span><span style="font-size:10px;color:var(--teal)" id="menuCurrency">120 G · 15 CP</span></div><div class="menu-tabs"><button type="button" class="btn active" data-mtab="gear">Equipment</button><button type="button" class="btn" data-mtab="growth">Growth (CP)</button><button type="button" class="btn" data-mtab="items">Items</button><button type="button" class="btn" id="btnCloseMenu">Close</button></div><div class="menu-grid" id="menuBody"></div><div class="menu-save-bar"><span class="menu-foot" id="menuSaveNote">Auto-save enabled</span><div class="menu-save-btns"><button type="button" class="btn" id="btnExitTitle">Main Menu</button><button type="button" class="btn" id="btnLoadSave">Load Save</button><button type="button" class="btn gold" id="btnManualSave">Save Game</button></div></div></div></div>
 <div class="overlay" id="equipOverlay" style="z-index:34;background:rgba(10,6,4,0.7)"><div class="win modal-card equip-modal"><div class="equip-head"><canvas class="hero-portrait sm" id="equipPortrait" width="128" height="128"></canvas><div class="equip-head-info"><div class="equip-title" id="equipTitle">Equip Weapon</div><div class="equip-sub" id="equipSub">Choose from inventory</div><div class="stat-line" id="equipPreviewStats"></div></div></div><div class="menu-grid" id="equipList"></div><div class="equip-actions"><button type="button" class="btn" id="btnEquipCancel">Cancel</button><button type="button" class="btn gold" id="btnEquipConfirm">Equip</button></div></div></div>
 <div class="overlay" id="shopOverlay"><div class="win modal-card"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--display);font-size:17px;color:var(--gold);font-weight:700">Sky-Forge Workshop</span><span style="font-size:11px;color:var(--gold)" id="shopGold">120 G</span></div><div style="font-size:10px;color:var(--dim)">Scrap-brass meets off-world tech. Gear up before the Spire!</div><div class="menu-grid" id="shopBody"></div><button type="button" class="btn" id="btnCloseShop">Leave Workshop</button></div></div>
@@ -350,7 +361,7 @@
 <div class="overlay" id="endOverlay"><div class="win modal-card" style="max-width:440px;text-align:center"><div style="font-family:var(--display);font-size:24px;color:var(--gold);font-weight:700" id="endTitle">SLICE COMPLETE</div><div id="endBody" style="font-size:11px;line-height:1.55"></div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap"><button type="button" class="btn gold" id="btnReplay">Play Again</button><button type="button" class="btn teal" id="btnFreeRoam">Keep Exploring</button><button type="button" class="btn" id="btnEndTitle">Main Menu</button></div></div></div>
 <div class="win" id="toast"></div>
 <div id="errBar"></div>
-<script src="assets/cutscene.js?v=9"></script>
+<script src="assets/cutscene.js?v=18"></script>
 <script>
 (() => {
   'use strict';
@@ -375,7 +386,7 @@
   let sceneTransTimers = [];
   let introCamPan = null;
   try {
-    introAudioEl = new Audio('assets/cutscene-trance.mp3?v=5');
+    introAudioEl = new Audio('assets/cutscene-trance.mp3?v=12');
     introAudioEl.preload = 'auto';
     introAudioEl.playsInline = true;
     introAudioEl.volume = 0.78;
@@ -1586,7 +1597,7 @@
     try {
       introAudioEl.muted = muted;
       introAudioEl.volume = muted ? 0 : INTRO_AUDIO_VOL;
-      const target = Math.max(0, Math.min(39.0, offsetSec));
+      const target = Math.max(0, Math.min(66.5, offsetSec));
       if (introAudioEl.paused || Math.abs((introAudioEl.currentTime || 0) - target) > 0.35) {
         try { introAudioEl.currentTime = target; } catch (_) {}
       }
@@ -1750,6 +1761,12 @@
   }
   const sfx = {
     talk: () => note(520, 0.045, 'triangle', 0.032, 620),
+    talkChar: (pitch = 560) => note(pitch, 0.028, 'sine', 0.011, pitch * 1.06),
+    step: (surface = 'stone') => {
+      if (muted || !actx || actx.state !== 'running') return;
+      const base = surface === 'grass' ? 145 : surface === 'bridge' ? 195 : 235;
+      note(base + Math.random() * 28, 0.034, surface === 'grass' ? 'sine' : 'triangle', 0.011, base * 0.72);
+    },
     chest: () => {
       if (muted || !actx) return;
       ensureThemeBus();
@@ -2296,7 +2313,7 @@
     mend:{name:'Mending Chime',pip:1,el:'heal',role:'MED',pow:0.85,chain:0,target:'allies',desc:'Party HP heal.'},
     tempest:{name:'Tempest Ring',pip:2,el:'aero',role:'RAV',pow:1.35,chain:38,target:'allEnemies',stab:2,desc:'AoE Wind + Chain!'},
     ruinToll:{name:'Ruin Toll',pip:1,el:'debuff',role:'SAB',pow:0.72,chain:15,target:'enemy',stab:6,debuff:'exposed',desc:'Def-Down + lock.'},
-    wardVeil:{name:'Ward Veil',pip:1,el:'buff',role:'SYN',pow:0,chain:0,target:'allies',buff:'haste',desc:'Shield + ATB Haste.'},
+    wardVeil:{name:'Ward Veil',pip:1,el:'buff',role:'SYN',pow:0,chain:0,target:'allies',buff:'haste',desc:'Party Shield + Speed Up.'},
     flask:{name:'Amber Flask',pip:1,el:'heal',role:'MED',pow:1.45,chain:0,target:'lowAlly',desc:'Big single heal.'},
     resonance:{name:'Resonance',pip:2,el:'light',role:'SYN',pow:1.1,chain:26,target:'allEnemies',stab:4,buff:'haste',desc:'Light AoE + Haste!'}
   };
@@ -2313,14 +2330,14 @@
     aegismail:{id:'aegismail',name:'Rift Aegis',slot:'armor',hp:65,def:16,cost:110,desc:'Canopy-forged weave (+65 HP, +16 DEF).'},
     none_rel:{id:'none_rel',name:'Comms Tag',slot:'relic',spd:0,mag:2,cost:0,desc:'Cracked orbital badge (+2 MAG).'},
     sparkring:{id:'sparkring',name:'Echo Coil',slot:'relic',atk:5,mag:5,cost:55,desc:'Hover-cat salvage (+5 ATK, +5 MAG).'},
-    chronoPend:{id:'chronoPend',name:'Rift Capacitor',slot:'relic',spd:0.22,mag:6,cost:0,desc:'+22% ATB speed & +6 MAG!'}
+    chronoPend:{id:'chronoPend',name:'Rift Capacitor',slot:'relic',spd:0.22,mag:6,cost:0,desc:'+22% Turn Speed & +6 MAG!'}
   };
   const SHOP_STOCK = ['claymore','tiderod','runehammer','brigandine','aegismail','sparkring'];
   const GROWTH_NODES = [
     {id:'r_hp',who:'daniel',label:'Vanguard Heart',cost:25,desc:'+35 Max HP',apply:h=>{h.baseHp+=35;h.hp=Math.min(getMaxHp(h),h.hp+35);}},
     {id:'r_atk',who:'daniel',label:'Solar Mastery I',cost:35,desc:'+8 ATK',apply:h=>{h.baseAtk+=8;}},
     {id:'l_mag',who:'lyra',label:'Aether Conduit',cost:25,desc:'+9 MAG',apply:h=>{h.baseMag+=9;}},
-    {id:'l_spd',who:'lyra',label:'Chrono Rhythm',cost:40,desc:'+15% ATB Speed',apply:h=>{h.baseSpd+=0.15;}},
+    {id:'l_spd',who:'lyra',label:'Chrono Rhythm',cost:40,desc:'+15% Turn Speed',apply:h=>{h.baseSpd+=0.15;}},
     {id:'b_hp',who:'drake',label:'Bellkeeper Grit',cost:25,desc:'+30 Max HP, +5 DEF',apply:h=>{h.baseHp+=30;h.baseDef+=5;h.hp=Math.min(getMaxHp(h),h.hp+30);}},
     {id:'b_mag',who:'drake',label:'Harmonic Boon',cost:35,desc:'+8 MAG (stronger heals)',apply:h=>{h.baseMag+=8;}}
   ];
@@ -2331,9 +2348,9 @@
     carillon:{name:'CARILLON, Hollow Bell',sprite:'carillon',boss:true,hp:920,atk:42,def:14,spd:0.5,weak:['aero','fire'],phase2Weak:['ice','light'],staggerAt:210,xp:240,cp:120,gold:250}
   };
   const createParty = () => [
-    {id:'daniel',name:'Daniel',color:'#f09064',lv:1,xp:0,baseHp:175,hp:175,baseAtk:26,baseMag:12,baseDef:10,baseSpd:0.92,skills:['cleave','blaze','aegis','solBreak'],eq:{weapon:'sunblade',armor:'linen',relic:'none_rel'},atb:1.5,queue:[],shield:0,haste:0,actionAnim:0},
-    {id:'lyra',name:'Lyra',color:'#85c9fa',lv:1,xp:0,baseHp:135,hp:135,baseAtk:10,baseMag:28,baseDef:7,baseSpd:1.0,skills:['aero','frost','mend','tempest'],eq:{weapon:'astrolabe',armor:'linen',relic:'none_rel'},atb:1.8,queue:[],shield:0,haste:0,actionAnim:0},
-    {id:'drake',name:'Drake',color:'#86d696',lv:1,xp:0,baseHp:160,hp:160,baseAtk:17,baseMag:22,baseDef:11,baseSpd:0.88,skills:['ruinToll','wardVeil','flask','resonance'],eq:{weapon:'brassbell',armor:'linen',relic:'none_rel'},atb:1.4,queue:[],shield:0,haste:0,actionAnim:0}
+    {id:'daniel',name:'Daniel',color:'#f5ca72',lv:1,xp:0,baseHp:175,hp:175,baseAtk:26,baseMag:12,baseDef:10,baseSpd:0.92,skills:['cleave','blaze','aegis','solBreak'],eq:{weapon:'sunblade',armor:'linen',relic:'none_rel'},shield:0,hasteTurns:0,actionAnim:0,hitFlash:0},
+    {id:'lyra',name:'Lyra',color:'#69f0ae',lv:1,xp:0,baseHp:135,hp:135,baseAtk:10,baseMag:28,baseDef:7,baseSpd:1.0,skills:['aero','frost','mend','tempest'],eq:{weapon:'astrolabe',armor:'linen',relic:'none_rel'},shield:0,hasteTurns:0,actionAnim:0,hitFlash:0},
+    {id:'drake',name:'Drake',color:'#5ce1ff',lv:1,xp:0,baseHp:160,hp:160,baseAtk:17,baseMag:22,baseDef:11,baseSpd:0.88,skills:['ruinToll','wardVeil','flask','resonance'],eq:{weapon:'brassbell',armor:'linen',relic:'none_rel'},shield:0,hasteTurns:0,actionAnim:0,hitFlash:0}
   ];
   const getEqSum = (h, k) => ['weapon','armor','relic'].reduce((s, sl) => s + (EQUIPMENT[h.eq[sl]]?.[k] || 0), 0);
   const getMaxHp = h => h.baseHp + getEqSum(h, 'hp'), getAtk = h => h.baseAtk + getEqSum(h, 'atk');
@@ -2342,10 +2359,10 @@
   const TILE = 48, MW = 24, MH = 16;
   let party = createParty(), gold = 120, cp = 15, inventory = { tonic: 4 };
   let ownedGear = ['sunblade','astrolabe','brassbell','linen','none_rel'], unlockedNodes = {};
-  let flags = { metElder:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false };
+  let flags = { metElder:false, wreckLooted:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false };
   let mode = 'title', curMapId = 'town', doorCooldown = 0;
   let introTime = 0, introEnding = false, introTarget = 'title', lastIntroScene = -1;
-  const INTRO_DURATION = (window.SolsticeCutscene && window.SolsticeCutscene.DURATION) || 38.4;
+  const INTRO_DURATION = (window.SolsticeCutscene && window.SolsticeCutscene.DURATION) || 67.83;
   let player = { x: 11.5, y: 12.9, dir: 'd', step: 0, moving: false };
   let trail = [];
   const resetTrail = (x, y) => { trail = Array.from({ length: 28 }, (_, i) => ({ x, y: y + Math.min(1.2, i * 0.045), dir: 'u', step: 0 })); };
@@ -2429,7 +2446,7 @@
     if (Array.isArray(d.ownedGear)) d.ownedGear.forEach(id => { if (EQUIPMENT[id]) gearSet.add(id); });
     ownedGear = Array.from(gearSet);
     unlockedNodes = (d.unlockedNodes && typeof d.unlockedNodes === 'object') ? { ...d.unlockedNodes } : {};
-    flags = { metElder:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false, ...(d.flags || {}) };
+    flags = { metElder:false, wreckLooted:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false, ...(d.flags || {}) };
     curMapId = MAPS[d.curMapId] ? d.curMapId : 'town';
     player.x = typeof d.player?.x === 'number' ? Math.max(1, Math.min(MW - 1, d.player.x)) : 11.5;
     player.y = typeof d.player?.y === 'number' ? Math.max(1, Math.min(MH - 1, d.player.y)) : 12.2;
@@ -2446,7 +2463,7 @@
     gold = 120; cp = 15; inventory = { tonic: 4 };
     ownedGear = ['sunblade','astrolabe','brassbell','linen','none_rel'];
     unlockedNodes = {};
-    flags = { metElder:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false };
+    flags = { metElder:false, wreckLooted:false, chest1:false, chest2:false, chest3:false, readJournal:false, bossDefeated:false, enc1:false, enc2:false, enc3:false };
     curMapId = 'town';
     player = { x: 11.5, y: 12.9, dir: 'd', step: 0, moving: false };
     resetTrail(player.x, player.y);
@@ -2456,9 +2473,22 @@
   }
   function updateLocHud(mapId) {
     document.getElementById('locName').textContent = MAPS[mapId].name;
-    document.getElementById('locObj').textContent = MAPS[mapId].interior
-      ? 'Walk south through the doorway to return to the Crash Clearing.'
-      : (mapId === 'town' ? 'Search the crash site & canopy deck, then push North to the Sunken Belfry.' : 'Find off-world relics & breach the Northern Bell Sanctum.');
+    let obj = '';
+    if (MAPS[mapId].interior) {
+      obj = mapId === 'forge_int' ? 'Speak with Captain Varo to upgrade gear, or walk south to exit.'
+        : mapId === 'inn_int' ? 'Speak with Pip to recharge party HP, or walk south to exit.'
+        : mapId === 'house2_int' ? 'Check the Flight Log terminal for +15 CP & boss intel.'
+        : 'Search the bunkhouse crate, then walk south through the doorway.';
+    } else if (mapId === 'town') {
+      if (flags.bossDefeated) obj = 'Carillon defeated! Explore Crash Clearing freely or revisit the Sunken Belfry.';
+      else if (!flags.metElder) obj = !flags.wreckLooted ? 'Inspect the smoking wreck south, then speak with Captain Varo to the north.' : 'Speak with Captain Varo near the northern spire gate.';
+      else obj = 'Gear up at the Sky-Forge (west) & Depot (east), then push North to the Sunken Belfry.';
+    } else {
+      obj = flags.bossDefeated
+        ? 'The Sunken Belfry is quiet. Walk south to return to Crash Clearing.'
+        : 'Find relic crates in the side wings, charge at the Time Crystal, and breach the North Sanctum.';
+    }
+    document.getElementById('locObj').textContent = obj;
   }
   function refreshTitleSaveUI() {
     const sv = readSavedGame();
@@ -2523,8 +2553,8 @@
         { x:18, y:13, w:2, h:1, auto:true, to:'house2_int', tx:12.0, ty:9.0, label:'Enter Log Room' }
       ],
       props: [
-        { x:11.0, y:14.1, kind:'shipwreck', solid:true },
-        { x:10, y:7, kind:'fountain' }, { x:5.3, y:5.05, kind:'tractor', solid:true },
+        { x:11.0, y:14.1, kind:'shipwreck', solid:true, interact:'shipwreck', label:'Inspect Wreckage' },
+        { x:10, y:7, kind:'fountain', interact:'fountain', label:'Inspect Conduit' }, { x:5.3, y:5.05, kind:'tractor', solid:true },
         { x:0.05, y:7.45, kind:'stair_west', solid:true, interact:'stair_west', label:'Inspect West Canopy Stairs' },
         { x:22.05, y:7.45, kind:'stair_east', solid:true, interact:'stair_east', label:'Inspect East Canopy Stairs' },
         { x:5.0, y:7.45, kind:'crates', solid:true },
@@ -3794,6 +3824,7 @@ function drawCottage25D(c, ct) {
     c.restore();
   }
 const keys = {};
+  let hoverEnemyIdx = -1, pendingInteract = null, lastStepTick = -1;
   window.addEventListener('keydown', e => {
     if (mode === 'intro') {
       if (['Enter','Space','Escape'].includes(e.code)) {
@@ -3803,13 +3834,23 @@ const keys = {};
       }
       return;
     }
+    if (e.code === 'KeyM' && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); toggleMute(); return; }
     if (mode === 'title' && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); if (readSavedGame()) continueJourney(); else beginJourney(); return; }
+    if (document.getElementById('resultOverlay').classList.contains('open') && (e.code === 'Enter' || e.code === 'Space' || e.code === 'Escape')) {
+      e.preventDefault(); document.getElementById('btnResCont').click(); return;
+    }
     if (e.code === 'Escape') {
       if (document.getElementById('equipOverlay').classList.contains('open')) { sfx.menuClose(); closeEquipPicker(); return; }
       if (document.getElementById('menuOverlay').classList.contains('open')) { sfx.menuClose(); document.getElementById('menuOverlay').classList.remove('open'); return; }
       if (document.getElementById('shopOverlay').classList.contains('open')) { sfx.menuClose(); document.getElementById('shopOverlay').classList.remove('open'); return; }
+      if (mode === 'explore' && !dialogOpen && !anyModalOpen()) { openMenu(); return; }
+    }
+    if (e.code === 'KeyI' && mode === 'explore' && !dialogOpen) {
+      if (document.getElementById('menuOverlay').classList.contains('open')) { sfx.menuClose(); closeEquipPicker(); document.getElementById('menuOverlay').classList.remove('open'); return; }
+      if (!anyModalOpen()) { openMenu(); return; }
     }
     if (mode === 'battle' && battle && !battle.ending) {
+      if (e.code === 'KeyS') { e.preventDefault(); document.getElementById('btnStrategy').click(); return; }
       if (e.code === 'Escape' || e.code === 'Backspace') {
         if (battle.stratOpen) { e.preventDefault(); battle.stratOpen = false; sfx.menuClose(); renderStrategyDrawer(); return; }
         if (battle.cmdMode !== 'root') { e.preventDefault(); battle.cmdMode = 'root'; sfx.menuClose(); renderCmdPanel(); return; }
@@ -3838,28 +3879,33 @@ const keys = {};
   const dpadState = { u:false, d:false, l:false, r:false };
   document.querySelectorAll('.dp[data-dir]').forEach(btn => {
     const d = btn.dataset.dir;
-    btn.addEventListener('pointerdown', e => { e.preventDefault(); dpadState[d] = true; targetWalk = null; });
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); dpadState[d] = true; targetWalk = null; pendingInteract = null; });
     const up = () => { dpadState[d] = false; };
     btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('pointerleave', up);
   });
   document.getElementById('dpAct').addEventListener('click', () => { if (dialogOpen) advanceDialog(); else if (activePrompt) triggerInteract(); });
 
+  const getExploreWorldPoint = (cx, cy) => {
+    const sc = getExploreScale();
+    return { x: ((cx - viewW / 2) / sc + camX) / TILE, y: ((cy - viewH / 2) / sc + camY) / TILE };
+  };
+  const findEnemyHitAt = (cx, cy) => {
+    if (!battle) return -1;
+    return battle.foes.findIndex((f, i) => {
+      if (f.hp <= 0) return false;
+      const pos = getEnemyScreenPos(i, battle.foes.length);
+      const rad = f.boss ? 92 : 60;
+      return Math.hypot(cx - pos.x, cy - (pos.y - (f.boss ? 12 : 4))) < rad;
+    });
+  };
+
   const joy = { active: false, id: null, ox: 0, oy: 0, px: 0, py: 0, vx: 0, vy: 0, moved: false };
   canvas.addEventListener('pointerdown', e => {
-    const wasLocked = !actx || actx.state !== 'running';
     unlockAudio();
-    if (mode === 'intro') {
-      // Audio unlocks on tap; use SKIP or Space/Enter/Escape to advance
-      return;
-    }
+    if (mode === 'intro') return;
     if (mode === 'battle' && battle && !battle.ending) {
       if (battle.stratOpen) { battle.stratOpen = false; renderStrategyDrawer(); }
-      const hitIdx = battle.foes.findIndex((f, i) => {
-        if (f.hp <= 0) return false;
-        const pos = getEnemyScreenPos(i, battle.foes.length);
-        const rad = f.boss ? 92 : 60;
-        return Math.hypot(e.clientX - pos.x, e.clientY - (pos.y - (f.boss ? 12 : 4))) < rad;
-      });
+      const hitIdx = findEnemyHitAt(e.clientX, e.clientY);
       if (hitIdx >= 0 && battle.targetIdx !== hitIdx) {
         battle.targetIdx = hitIdx; sfx.click(); renderBattleHud();
       }
@@ -3871,9 +3917,19 @@ const keys = {};
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
   });
   canvas.addEventListener('pointermove', e => {
+    if (mode === 'battle' && battle && !battle.ending) {
+      const hitIdx = findEnemyHitAt(e.clientX, e.clientY);
+      if (hitIdx !== hoverEnemyIdx) {
+        hoverEnemyIdx = hitIdx;
+        canvas.classList.toggle('battle-hover', hitIdx >= 0);
+      }
+    } else if (hoverEnemyIdx !== -1 || canvas.classList.contains('battle-hover')) {
+      hoverEnemyIdx = -1;
+      canvas.classList.remove('battle-hover');
+    }
     if (!joy.active || e.pointerId !== joy.id) return;
     const dx = e.clientX - joy.ox, dy = e.clientY - joy.oy, d = Math.hypot(dx, dy), maxR = 46;
-    if (d > 8) { joy.moved = true; targetWalk = null; }
+    if (d > 8) { joy.moved = true; targetWalk = null; pendingInteract = null; }
     const clamp = Math.min(d, maxR), nx = d > 0 ? dx / d : 0, ny = d > 0 ? dy / d : 0;
     joy.px = joy.ox + nx * clamp; joy.py = joy.oy + ny * clamp;
     joy.vx = d > 6 ? nx * (clamp / maxR) : 0; joy.vy = d > 6 ? ny * (clamp / maxR) : 0;
@@ -3883,8 +3939,22 @@ const keys = {};
     const wasTap = !joy.moved;
     joy.active = false; joy.id = null; joy.vx = 0; joy.vy = 0;
     if (wasTap && mode === 'explore' && !dialogOpen && !anyModalOpen()) {
-      const sc = getExploreScale();
-      targetWalk = { x: ((e.clientX - viewW / 2) / sc + camX) / TILE, y: ((e.clientY - viewH / 2) / sc + camY) / TILE };
+      const wp = getExploreWorldPoint(e.clientX, e.clientY);
+      const m = MAPS[curMapId];
+      let tappedEntity = null;
+      for (const npc of (m.npcs || [])) if (Math.hypot(wp.x - npc.x, wp.y - npc.y) < 1.1) { tappedEntity = { type:'npc', x: npc.x, y: npc.y, data: npc }; break; }
+      if (!tappedEntity && m.chests) for (const ch of m.chests) if (!flags[ch.id] && Math.hypot(wp.x - ch.x, wp.y - ch.y) < 1.0) { tappedEntity = { type:'chest', x: ch.x, y: ch.y, data: ch }; break; }
+      if (!tappedEntity && m.props) for (const pr of m.props) if (pr.interact) {
+        const px = pr.kind === 'stair_west' ? 2.1 : pr.kind === 'stair_east' ? 21.0 : pr.x + 0.5;
+        const py = pr.y + 0.5;
+        const hitR = pr.kind === 'shipwreck' ? 2.2 : 1.3;
+        if (Math.hypot(wp.x - px, wp.y - py) < hitR) { tappedEntity = { type:'prop', x: px, y: py, data: pr }; break; }
+      }
+      if (tappedEntity && activePrompt && activePrompt.data === tappedEntity.data) {
+        targetWalk = null; pendingInteract = null; triggerInteract(); return;
+      }
+      pendingInteract = tappedEntity ? tappedEntity.data : null;
+      targetWalk = wp;
     }
   };
   canvas.addEventListener('pointerup', endJoy);
@@ -3928,11 +3998,12 @@ const keys = {};
     if (keys.ArrowDown || keys.KeyS || dpadState.d) dy += 1;
     if (keys.ArrowLeft || keys.KeyA || dpadState.l) dx -= 1;
     if (keys.ArrowRight || keys.KeyD || dpadState.r) dx += 1;
-    if (joy.active && joy.moved && (Math.abs(joy.vx) > 0.08 || Math.abs(joy.vy) > 0.08)) { dx = joy.vx; dy = joy.vy; targetWalk = null; }
-    if (dx || dy) { if (!joy.active) targetWalk = null; }
+    if (joy.active && joy.moved && (Math.abs(joy.vx) > 0.08 || Math.abs(joy.vy) > 0.08)) { dx = joy.vx; dy = joy.vy; targetWalk = null; pendingInteract = null; }
+    if (dx || dy) { if (!joy.active) { targetWalk = null; pendingInteract = null; } }
     else if (targetWalk) {
       const tx = targetWalk.x - player.x, ty = targetWalk.y - player.y, d = Math.hypot(tx, ty);
-      if (d < 0.25) targetWalk = null; else { dx = tx / d; dy = ty / d; }
+      if (d < 0.25 || (pendingInteract && activePrompt && activePrompt.data === pendingInteract)) targetWalk = null;
+      else { dx = tx / d; dy = ty / d; }
     }
     if (dx || dy) {
       const rawLen = Math.hypot(dx, dy) || 1, spd = 4.6 * Math.min(1, rawLen), ox = player.x, oy = player.y;
@@ -3945,13 +4016,19 @@ const keys = {};
       if (moved > 0.01) {
         trail.unshift({ x: player.x, y: player.y, dir: player.dir, step: player.step });
         if (trail.length > 32) trail.pop();
+        const stTick = Math.floor(player.step * 2);
+        if (stTick !== lastStepTick) {
+          lastStepTick = stTick;
+          const tile = MAPS[curMapId].grid[Math.floor(player.y)]?.[Math.floor(player.x)] || 's';
+          sfx.step(tile === 'g' ? 'grass' : (tile === 'b' || tile === 'I' || tile === 'R') ? 'bridge' : 'stone');
+        }
         dustTimer -= dt;
         if (dustTimer <= 0) {
           dustTimer = 0.14;
           stepDust.push({ x: player.x * TILE + (Math.random() - 0.5) * 10, y: player.y * TILE + 11, vx: -(dx / rawLen) * 12 + (Math.random() - 0.5) * 10, vy: -8 - Math.random() * 8, r: 2.2 + Math.random() * 2.2, life: 0.45, max: 0.45 });
         }
       }
-    } else { player.moving = false; player.step = 0; }
+    } else { player.moving = false; player.step = 0; lastStepTick = -1; }
     for (let i = stepDust.length - 1; i >= 0; i--) {
       const s = stepDust[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
       if (s.life <= 0) stepDust.splice(i, 1);
@@ -3977,27 +4054,31 @@ const keys = {};
     if (m.encounters) for (const enc of m.encounters) {
       if (flags[enc.id]) continue;
       const ex = enc.x + Math.sin(animTime * 1.1 + enc.y) * enc.patrol;
-      if (Math.hypot(player.x - ex, player.y - enc.y) < 0.85) { targetWalk = null; joy.active = false; joy.id = null; startBattle(enc.group, enc.id, false); return; }
+      if (Math.hypot(player.x - ex, player.y - enc.y) < 0.85) { targetWalk = null; pendingInteract = null; joy.active = false; joy.id = null; startBattle(enc.group, enc.id, false); return; }
     }
     for (const p of motes) { p.x += p.vx * dt; p.y += p.vy * dt; p.p += dt * 2.2; if (p.y < 0) p.y = MH * TILE; if (p.x < 0) p.x = MW * TILE; if (p.x > MW * TILE) p.x = 0; }
 
     activePrompt = null;
     for (const npc of (m.npcs || [])) if (Math.hypot(player.x - npc.x, player.y - npc.y) < 1.7) {
-      activePrompt = { type:'npc', data:npc, label: npc.kind==='crystal'?'RESTORE':npc.kind==='smith'?'FORGE':npc.kind==='inn'?'REST':npc.kind==='journal'?'READ JOURNAL':`TALK: ${npc.name}` }; break;
+      activePrompt = { type:'npc', wx: npc.x * TILE, wy: npc.y * TILE, data:npc, label: npc.kind==='crystal'?'RESTORE':npc.kind==='smith'?'FORGE':npc.kind==='inn'?'REST':npc.kind==='journal'?'READ JOURNAL':`TALK: ${npc.name}` }; break;
     }
     if (!activePrompt && m.chests) for (const ch of m.chests) if (!flags[ch.id] && Math.hypot(player.x - ch.x, player.y - ch.y) < 1.5) {
-      activePrompt = { type:'chest', data:ch, label:'OPEN CHEST' }; break;
+      activePrompt = { type:'chest', wx: ch.x * TILE, wy: ch.y * TILE, data:ch, label:'OPEN CHEST' }; break;
     }
     if (m.doors) for (const dr of m.doors) {
       const inDoor = player.x >= dr.x - 0.05 && player.x <= dr.x + dr.w + 0.05 && player.y >= dr.y - 0.1 && player.y <= dr.y + dr.h + 0.15;
-      if (dr.auto && doorCooldown <= 0 && inDoor) { doorCooldown = 0.85; targetWalk = null; joy.active = false; joy.id = null; sfx.click(); transitionTo(dr.to, dr.tx, dr.ty); return; }
-      if (!activePrompt && player.x >= dr.x - 0.5 && player.x <= dr.x + dr.w + 0.5 && Math.abs(player.y - (dr.y + 1)) < 1.35) activePrompt = { type:'door', data:dr, label:dr.label };
+      if (dr.auto && doorCooldown <= 0 && inDoor) { doorCooldown = 0.85; targetWalk = null; pendingInteract = null; joy.active = false; joy.id = null; sfx.click(); transitionTo(dr.to, dr.tx, dr.ty); return; }
+      if (!activePrompt && player.x >= dr.x - 0.5 && player.x <= dr.x + dr.w + 0.5 && Math.abs(player.y - (dr.y + 1)) < 1.35) activePrompt = { type:'door', wx: (dr.x + dr.w * 0.5) * TILE, wy: (dr.y + 0.5) * TILE, data:dr, label:dr.label };
     }
     if (!activePrompt && m.props) for (const pr of m.props) {
       if (!pr.interact) continue;
       const tx = pr.kind === 'stair_west' ? 2.1 : pr.kind === 'stair_east' ? 21.0 : pr.x + 0.5;
       const ty = pr.y + 0.5;
-      if (Math.hypot(player.x - tx, player.y - ty) < 2.05) { activePrompt = { type:'prop', data:pr, label:pr.label || 'INSPECT' }; break; }
+      const reach = pr.kind === 'shipwreck' ? 2.45 : pr.kind === 'fountain' ? 1.85 : 2.05;
+      if (Math.hypot(player.x - tx, player.y - ty) < reach) { activePrompt = { type:'prop', wx: tx * TILE, wy: ty * TILE, data:pr, label:pr.label || 'INSPECT' }; break; }
+    }
+    if (pendingInteract && activePrompt && activePrompt.data === pendingInteract) {
+      pendingInteract = null; targetWalk = null; triggerInteract(); return;
     }
     const ap = document.getElementById('actionPrompt');
     if (activePrompt) { ap.textContent = `✦ ${activePrompt.label}`; ap.classList.add('open'); } else ap.classList.remove('open');
@@ -4633,6 +4714,14 @@ const keys = {};
     const catSide = player.dir === 'l' ? -24 : 24;
     actors.push({ y:player.y+0.05, draw: () => drawHoverCatSprite(ctx, player.x*TILE + catSide, player.y*TILE - 22, 0.9, animTime, player.dir==='l') });
     emitters.push({ wx: player.x*TILE + catSide, wy: player.y*TILE - 16, r: 44, col: '#5ee8ff', str: 0.28 });
+    if (activePrompt && mode === 'explore' && activePrompt.wx !== undefined) {
+      const pulse = 0.65 + 0.35 * Math.sin(animTime * 5.2);
+      ctx.save();
+      ctx.strokeStyle = `rgba(246,201,104,${0.48 * pulse})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(activePrompt.wx, activePrompt.wy + 10, 17 + pulse * 3, 7 + pulse * 1.5, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     actors.sort((a,b) => a.y-b.y); actors.forEach(a => a.draw());
     if (isTown) drawTownOverheadLayer(ctx, emitters);
     if (!isInt) {
@@ -4701,18 +4790,100 @@ const keys = {};
     }
   }
 let dialogOpen = false, dialogQueue = [], dialogCallback = null;
-  function showDialog(lines, cb = null) { joy.active=false; joy.id=null; dialogQueue=lines.slice(); dialogCallback=cb; dialogOpen=true; renderDialogLine(); document.getElementById('dialogBox').classList.add('open'); }
-  function renderDialogLine() {
-    if (!dialogQueue.length) { dialogOpen=false; document.getElementById('dialogBox').classList.remove('open'); if (dialogCallback) { const fn=dialogCallback; dialogCallback=null; fn(); } return; }
-    const l = dialogQueue.shift(); document.getElementById('dlgSpeaker').textContent=l.s; document.getElementById('dlgText').textContent=l.t; sfx.talk();
+  let dlgFullText = '', dlgShownChars = 0, dlgTimer = 0, dlgPitch = 560;
+  const CHARACTER_PROFILES = {
+    daniel: {
+      name: 'Daniel',
+      blurb: 'Looks competent, owns the ship',
+      voice: 'Projects calm, captain-like authority and keeps the crew moving forward, even when things are barely held together.',
+      pitch: 540,
+      color: '#f5ca72'
+    },
+    drake: {
+      name: 'Drake',
+      blurb: 'Engineer, wildcard, actually competent',
+      voice: 'Casual, quick-witted, improvisational wrench-turner energy who backs up bold claims with real technical skill.',
+      pitch: 450,
+      color: '#5ce1ff'
+    },
+    lyra: {
+      name: 'Lyra',
+      blurb: 'A Daniel restraint primarily, brimming with ego',
+      voice: 'Sharp, confident, and exasperated by reckless plans — keeps Daniel grounded while rarely hiding how capable she knows she is.',
+      pitch: 680,
+      color: '#69f0ae'
+    },
+    echo: {
+      name: 'Echo',
+      blurb: "Adventure CATalyst, advanced AI with a dead cat's brain imprinted too",
+      voice: 'Equal parts high-tech diagnostics/chirps and chaotic feline instincts (wires, mischief, curiosity, and jumping straight into trouble).',
+      pitch: 820,
+      color: '#c49bff'
+    }
+  };
+  function getCharacterProfile(speaker) {
+    const low = (speaker || '').toLowerCase();
+    const id = Object.keys(CHARACTER_PROFILES).find(k => low.includes(k));
+    return id ? { id, ...CHARACTER_PROFILES[id] } : null;
   }
-  const advanceDialog = () => renderDialogLine();
+  function renderDialogSpeakerPortrait(speaker) {
+    const pc = document.getElementById('dlgPortrait');
+    if (!pc) return;
+    const prof = getCharacterProfile(speaker);
+    if (prof && ['daniel','lyra','drake'].includes(prof.id)) {
+      pc.style.display = 'block';
+      drawHeroPortrait(pc, prof.id);
+    } else if (prof && prof.id === 'echo') {
+      pc.style.display = 'block';
+      const g = pc.getContext('2d');
+      g.clearRect(0, 0, pc.width, pc.height);
+      g.fillStyle = '#15222c'; g.fillRect(0, 0, pc.width, pc.height);
+      drawHoverCatSprite(g, pc.width * 0.48, pc.height * 0.56, 3.3, animTime, false);
+    } else {
+      pc.style.display = 'none';
+    }
+  }
+  function showDialog(lines, cb = null) { joy.active=false; joy.id=null; targetWalk=null; pendingInteract=null; dialogQueue=lines.slice(); dialogCallback=cb; dialogOpen=true; renderDialogLine(); document.getElementById('dialogBox').classList.add('open'); }
+  function renderDialogLine() {
+    if (!dialogQueue.length) { dialogOpen=false; dlgFullText=''; dlgShownChars=0; document.getElementById('dialogBox').classList.remove('open'); if (dialogCallback) { const fn=dialogCallback; dialogCallback=null; fn(); } return; }
+    const l = dialogQueue.shift();
+    const prof = getCharacterProfile(l.s);
+    const spkEl = document.getElementById('dlgSpeaker');
+    spkEl.textContent = l.s;
+    spkEl.style.color = prof ? prof.color : '';
+    renderDialogSpeakerPortrait(l.s);
+    dlgFullText = l.t; dlgShownChars = 0; dlgTimer = 0;
+    dlgPitch = prof ? prof.pitch : 540;
+    document.getElementById('dlgText').textContent = '';
+    const hint = document.getElementById('dlgHint');
+    if (hint) hint.textContent = 'TAP / SPACE ▸';
+    sfx.talk();
+  }
+  function stepDialogTypewriter(dt) {
+    if (!dialogOpen || dlgShownChars >= dlgFullText.length) return;
+    dlgTimer += dt * 62;
+    const next = Math.min(dlgFullText.length, Math.floor(dlgTimer));
+    if (next > dlgShownChars) {
+      dlgShownChars = next;
+      document.getElementById('dlgText').textContent = dlgFullText.slice(0, dlgShownChars);
+      if (dlgShownChars % 3 === 0 && dlgFullText[dlgShownChars - 1] !== ' ') sfx.talkChar(dlgPitch + (dlgShownChars % 5) * 14);
+    }
+  }
+  const advanceDialog = () => {
+    if (dlgShownChars < dlgFullText.length) {
+      dlgShownChars = dlgFullText.length;
+      document.getElementById('dlgText').textContent = dlgFullText;
+      sfx.click();
+      return;
+    }
+    renderDialogLine();
+  };
   document.getElementById('dialogBox').addEventListener('click', advanceDialog);
 
   function transitionTo(mapId, tx, ty, skipSave = false) {
     const f = document.getElementById('fadeCurtain'); f.classList.add('black'); doorCooldown = 0.85;
     setTimeout(() => {
-      curMapId=mapId; player.x=tx; player.y=ty; resetTrail(tx,ty); camX=tx*TILE; camY=ty*TILE; targetWalk=null;
+      curMapId=mapId; player.x=tx; player.y=ty; resetTrail(tx,ty); camX=tx*TILE; camY=ty*TILE; targetWalk=null; pendingInteract=null;
       setBgm(mapId === 'dungeon' ? 'dungeon' : 'town');
       updateLocHud(mapId);
       if (!skipSave) saveGame(false);
@@ -4723,8 +4894,8 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     if (!activePrompt) return;
     const { type, data } = activePrompt;
     if (type === 'npc') {
-      if (data.kind === 'elder') { flags.metElder=true; saveGame(false); showDialog([{s:'Captain Varo',t:"Easy with that plasma sidearm, kid—nobody drops a twin-prong racer into our canopy unless the Rift spat them out."},{s:'Captain Varo',t:"If you want parts to fly again, head north into the Spire. Chain elements in TRI-DISASTER to STAGGER the drones, swap to EXECUTION, and link up with Lyra for SOLAR CYCLONE."}]); }
-      else if (data.kind === 'scout') showDialog([{s:'Tech Kael',t:'Two locked supply crates sit in the flooded alcoves inside the Spire—one packs the Sunblade Dawnedge.'},{s:'Tech Kael',t:'Echo shorted the jump coil, right? Watch the Spire core: when its red ring closes, swap to BULWARK or Stagger-break it mid-charge!'}]);
+      if (data.kind === 'elder') { flags.metElder=true; updateLocHud(curMapId); saveGame(false); showDialog([{s:'Captain Varo',t:"Easy with that plasma sidearm, kid—nobody drops a twin-prong racer into our canopy unless the Rift spat them out."},{s:'Captain Varo',t:"If you want parts to fly again, head north into the Spire. Chain elements in TRI-DISASTER to STAGGER the drones, swap to EXECUTION, and link up with Lyra for SOLAR CYCLONE."}]); }
+      else if (data.kind === 'scout') showDialog([{s:'Tech Kael',t:'Two locked supply crates sit in the flooded alcoves inside the Spire—one packs the Dawnedge solar blade.'},{s:'Tech Kael',t:'Echo shorted the jump coil, right? Watch the Spire core: when its red ring closes, swap to BULWARK or Stagger-break it mid-charge!'}]);
       else if (data.kind === 'smith') openShop();
       else if (data.kind === 'inn') { party.forEach(h=>h.hp=getMaxHp(h)); sfx.heal(); saveGame(false); showDialog([{s:'Pip (Quartermaster)',t:'Fresh canopy rations and a full battery recharge for the squad—and tell that cyber-cat to stop chewing my cables!'}]); }
       else if (data.kind === 'crystal') { party.forEach(h=>h.hp=getMaxHp(h)); sfx.heal(); saveGame(false); toast('HP restored & game saved!'); }
@@ -4740,7 +4911,27 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       if (data.boss) { sfx.bell(); showDialog([{s:'Sunken Belfry Spire',t:'A colossal brass resonance shakes steam from the steel arches...'},{s:'Daniel',t:"That's Carillon! Steady your Paradigms—Drake, Lyra, Echo, let's bring it down!"}], () => startBattle(['carillon'],'boss',true)); }
       else { sfx.click(); transitionTo(data.to, data.tx, data.ty); }
     } else if (type === 'prop') {
-      if (data.interact === 'stair_west') {
+      if (data.interact === 'shipwreck') {
+        if (!flags.wreckLooted) {
+          flags.wreckLooted = true; gold += 25; inventory.tonic += 1; updateLocHud(curMapId); sfx.chest(); saveGame(false);
+          showDialog([
+            {s:'Lyra', t:"Hull #07 is toasted—temporal coil's fused solid, though the emergency locker survived."},
+            {s:'Drake', t:"Scrap pile's better than nothing: grabbed 25 G in spare credits and a Sun Tonic."},
+            {s:'Daniel', t:"Good. Patch what we can, then see who runs this canopy clearing up north."}
+          ]);
+        } else {
+          sfx.click();
+          showDialog([
+            {s:'Daniel', t:"Our jump coil's completely melted. Only way out is finding spare parts inside the Spire."}
+          ]);
+        }
+      } else if (data.interact === 'fountain') {
+        party.forEach(h => h.hp = getMaxHp(h));
+        sfx.heal(); saveGame(false); toast('Aether Conduit topped off party HP!');
+        showDialog([
+          {s:'Echo', t:"*Prr-zt!* (Warm plasma hums from the basin—party batteries and vitals topped off.)"}
+        ]);
+      } else if (data.interact === 'stair_west') {
         sfx.click();
         showDialog([
           {s:'Barricade Sign', t:'"WEST CANOPY STAIRS — Upper Decks 2–4 closed until the lower rope bridge is re-tensioned."'},
@@ -4769,10 +4960,12 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       const btn=document.createElement('button'); btn.type='button'; btn.className='btn '+(own?'':'gold'); btn.textContent=own?'Owned':`${it.cost} G`; btn.disabled=own||gold<it.cost;
       btn.addEventListener('click',()=>{gold-=it.cost;ownedGear.push(id);sfx.buy();saveGame(false);toast(`Bought ${it.name}!`);renderShop();}); row.appendChild(btn); body.appendChild(row);
     });
-    const tR=document.createElement('div'); tR.className='row-card'; tR.innerHTML=`<div><b>Sun Tonic ×1</b><div class="sub">Restores 70 HP to party in camp. (Have ${inventory.tonic})</div></div>`;
+    const tR=document.createElement('div'); tR.className='row-card'; tR.innerHTML=`<div><b>Sun Tonic ×1</b><div class="sub">Restores 70 HP to party in camp or battle. (Have ${inventory.tonic})</div></div>`;
     const tB=document.createElement('button'); tB.type='button'; tB.className='btn teal'; tB.textContent='25 G'; tB.disabled=gold<25; tB.addEventListener('click',()=>{gold-=25;inventory.tonic++;sfx.buy();saveGame(false);renderShop();}); tR.appendChild(tB); body.appendChild(tR);
   }
   document.getElementById('btnCloseShop').addEventListener('click', () => { sfx.menuClose(); document.getElementById('shopOverlay').classList.remove('open'); });
+  document.getElementById('shopOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) { sfx.menuClose(); document.getElementById('shopOverlay').classList.remove('open'); } });
+  document.getElementById('menuOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) { sfx.menuClose(); closeEquipPicker(); document.getElementById('menuOverlay').classList.remove('open'); } });
 
   let menuTab='gear', equipCtx=null;
   const SLOT_LABELS = { weapon: 'Weapon', armor: 'Armor', relic: 'Relic' };
@@ -4995,7 +5188,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     }
   }
   const addBPop=(x,y,text,color='#fff',size=14)=>bPopups.push({x,y,text,color,size,life:1.05,vy:-46});
-  const spawnSlashVfx=(x,y,col,kind='slash')=>bVfx.push({x,y,col,kind,life:0.38,max:0.38});
+  const spawnSlashVfx=(x,y,col,kind='slash',sx=x,sy=y)=>bVfx.push({x,y,sx,sy,col,kind,life:0.38,max:0.38});
   const getEnemyScreenPos=(i,c)=>({
     x: viewW * (c === 1 ? 0.68 : 0.66) + (c === 1 ? 0 : (i - (c - 1) / 2) * Math.min(200, viewW * 0.25)),
     y: viewH * 0.40 + (c === 1 ? -8 : (i % 2 === 1 ? 24 : -14))
@@ -5011,13 +5204,22 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     if(t){el.textContent=t;el.classList.add('show');} else el.classList.remove('show');
   }
 
+  function unitTurnSpd(u){
+    if(u.kind==='hero'){const h=party[u.idx]; return getSpd(h)*(h.hasteTurns>0?1.25:1)+0.01*(3-u.idx);}
+    const f=battle.foes[u.idx]; return f.spd-0.005*u.idx;
+  }
   function buildTurnQueue(){
     if(!battle)return;
     const units=[];
-    party.forEach((h,idx)=>{if(h.hp>0)units.push({kind:'hero',idx,spd:getSpd(h)*(h.hasteTurns>0?1.25:1)+0.01*(3-idx)});});
-    battle.foes.forEach((f,idx)=>{if(f.hp>0)units.push({kind:'enemy',idx,spd:f.spd-0.005*idx});});
+    party.forEach((h,idx)=>{if(h.hp>0)units.push({kind:'hero',idx,spd:unitTurnSpd({kind:'hero',idx})});});
+    battle.foes.forEach((f,idx)=>{if(f.hp>0)units.push({kind:'enemy',idx,spd:unitTurnSpd({kind:'enemy',idx})});});
     units.sort((a,b)=>b.spd-a.spd);
     battle.turnQueue=units;
+  }
+  function refreshTurnQueueOrder(){
+    if(!battle||!battle.turnQueue.length)return;
+    battle.turnQueue.forEach(u=>{u.spd=unitTurnSpd(u);});
+    battle.turnQueue.sort((a,b)=>b.spd-a.spd);
   }
 
   function startBattle(enemyKeys, encId, isBoss=false) {
@@ -5030,7 +5232,8 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       const d=ENEMIES[k];
       return {id:idx,key:k,name:d.name,sprite:d.sprite,boss:!!d.boss,maxHp:d.hp,hp:d.hp,atk:d.atk,def:d.def,spd:d.spd,weak:d.weak.slice(),phase2Weak:d.phase2Weak,phase2:false,staggerAt:d.staggerAt,chain:100,chainStable:0,staggered:false,staggerTurns:0,exposedTurns:0,charging:false,flash:0,actionAnim:0,xp:d.xp,cp:d.cp,gold:d.gold};
     });
-    party.forEach(h=>{h.shield=0;h.defending=false;h.hasteTurns=0;h.actionAnim=0;h.lastMove='';});
+    party.forEach(h=>{h.shield=0;h.defending=false;h.hasteTurns=0;h.actionAnim=0;h.hitFlash=0;h.lastMove='';});
+    hoverEnemyIdx=-1; canvas.classList.remove('battle-hover');
     battle={
       encId,isBoss,foes,paradigmIdx:0,shiftFlash:0,stratOpen:false,
       turnQueue:[],activeUnit:null,selectedHero:0,targetIdx:0,
@@ -5155,7 +5358,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     const head=document.createElement('div'); head.className='cmd-head';
     const tgtName=tgt?tgt.name.split(',')[0]:'—';
     const liveCount=battle.foes.filter(f=>f.hp>0).length;
-    head.innerHTML=`<span>${h.name}’s turn</span>`+(tgt?`<span class="tgt-switch">${liveCount>1?'<button type="button" class="tgt-arrow" id="btnTgtPrev" aria-label="Previous target">◀</button>':''}<span>${tgtName}</span>${liveCount>1?'<button type="button" class="tgt-arrow" id="btnTgtNext" aria-label="Next target">▶</button>':''}</span>`:'');
+    head.innerHTML=`<span style="color:${h.color}">${h.name}’s turn</span>`+(tgt?`<span class="tgt-switch">${liveCount>1?'<button type="button" class="tgt-arrow" id="btnTgtPrev" aria-label="Previous target">◀</button>':''}<span>${tgtName}</span>${liveCount>1?'<button type="button" class="tgt-arrow" id="btnTgtNext" aria-label="Next target">▶</button>':''}</span>`:'');
     panel.innerHTML=''; panel.appendChild(head);
     const prev=head.querySelector('#btnTgtPrev'), next=head.querySelector('#btnTgtNext');
     if(prev)prev.addEventListener('click',()=>cycleBattleTarget(-1));
@@ -5178,10 +5381,12 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       });
       panel.appendChild(grid);
     } else if(battle.cmdMode==='skills'){
+      const curPd=PARADIGMS[battle.paradigmIdx];
+      const actRole=curPd.roles[battle.activeUnit.idx];
       h.skills.forEach(skKey=>{
-        const sk=SKILLS[skKey], el=ELEMENTS[sk.el], wk=!!(tgt&&tgt.weak.includes(sk.el));
+        const sk=SKILLS[skKey], el=ELEMENTS[sk.el], wk=!!(tgt&&tgt.weak.includes(sk.el)), roleMatch=actRole===sk.role;
         const b=document.createElement('button'); b.type='button'; b.className='cmd-btn'+(wk?' weak-hit':'');
-        b.innerHTML=`<span><span style="color:${el.col}">${sk.name}</span><span class="cmd-sub">${sk.desc}</span></span>${wk?'<span class="cmd-tag">Weak</span>':`<span class="cmd-tag" style="color:${el.col};opacity:0.75">${el.name}</span>`}`;
+        b.innerHTML=`<span><span style="color:${el.col}">${sk.name}${roleMatch?' ★':''}</span><span class="cmd-sub">${sk.desc}</span></span>${wk?'<span class="cmd-tag">Weak</span>':`<span class="cmd-tag" style="color:${el.col};opacity:0.75">${el.name}</span>`}`;
         b.addEventListener('click',()=>performPlayerSkill(battle.activeUnit.idx, skKey));
         grid.appendChild(b);
       });
@@ -5311,7 +5516,11 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   function checkBossPhase(f){
     if(f.boss&&!f.phase2&&f.hp>0&&f.hp<=f.maxHp*0.5){
       f.phase2=true; f.weak=f.phase2Weak.slice(); f.spd*=1.15;
+      refreshTurnQueueOrder();
       sfx.bell(); showBanner('PHASE II','#e88e68');
+      setCallout('Carillon Phase II — weaknesses shifted to ICE & SOLAR!');
+      const pos=getEnemyScreenPos(battle.foes.indexOf(f),battle.foes.length);
+      spawnBurstSparks(pos.x,pos.y,'#e88e68',18,220);
     }
   }
 
@@ -5406,8 +5615,9 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     }
     const tgt=ensureLiveTarget();
     const targets=sk.target==='allEnemies'?live:(tgt?[tgt]:[live[0]]);
+    const casterPos=getHeroScreenPos(hi);
     if(sk.el==='phy')sfx.slash(); else sfx.magic(sk.el);
-    if(sk.buff==='haste')party.forEach(x=>{if(x.hp>0)x.hasteTurns=3;});
+    if(sk.buff==='haste'){ party.forEach(x=>{if(x.hp>0)x.hasteTurns=3;}); refreshTurnQueueOrder(); }
     targets.forEach(f=>{
       const pos=getEnemyScreenPos(battle.foes.indexOf(f),battle.foes.length);
       const wk=f.weak.includes(sk.el);
@@ -5418,6 +5628,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       f.chain=Math.min(400,f.chain+sk.chain*pd.chainMult*(wk?1.4:1));
       if(sk.stab)f.chainStable=Math.max(f.chainStable,2);
       if(sk.debuff==='exposed')f.exposedTurns=3;
+      if(sk.el!=='phy'&&sk.el!=='fire')spawnSlashVfx(pos.x,pos.y,ELEMENTS[sk.el].col,'beam',casterPos.x+16,casterPos.y-10);
       spawnSlashVfx(pos.x,pos.y,ELEMENTS[sk.el].col,sk.el==='phy'?'slash':'burst');
       spawnBurstSparks(pos.x,pos.y,wk?'#f5ca72':ELEMENTS[sk.el].col,wk?12:8,wk?175:130);
       addBPop(pos.x,pos.y-18,`${dmg}${wk?'!':''}`,f.staggered?'#e88e48':wk?'#f5ca72':ELEMENTS[sk.el].col,wk?17:15);
@@ -5437,11 +5648,14 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     setCallout('Daniel & Lyra · Solar Cyclone');
     showBanner('SOLAR CYCLONE','#f5ca72');
     const pd=PARADIGMS[battle.paradigmIdx], pwr=(getAtk(party[0])+getMag(party[1]))*1.5;
+    const h0=getHeroScreenPos(0), h1=getHeroScreenPos(1);
     battle.foes.forEach((f,idx)=>{
       if(f.hp<=0)return;
       const pos=getEnemyScreenPos(idx,battle.foes.length), wk=f.weak.includes('fire')||f.weak.includes('aero');
       const dmg=Math.round(Math.max(20,(pwr-f.def*0.55)*pd.dmgMult*(f.chain/100)*(wk?1.35:1)*(f.staggered?1.4*pd.stagBonus:1)));
       f.hp=Math.max(0,f.hp-dmg); f.flash=0.22; f.chain=Math.min(400,f.chain+48*pd.chainMult); f.chainStable=Math.max(f.chainStable,2);
+      spawnSlashVfx(pos.x,pos.y,'#ffbe66','beam',h0.x+16,h0.y-10);
+      spawnSlashVfx(pos.x,pos.y,'#5ee8ff','beam',h1.x+16,h1.y-10);
       spawnSlashVfx(pos.x,pos.y,'#ffbe66','burst'); spawnBurstSparks(pos.x,pos.y,'#ffbe66',16,200);
       addBPop(pos.x,pos.y-22,`${dmg}!`,'#ffbe66',18);
       if(!f.staggered&&f.hp>0&&f.chain>=f.staggerAt)triggerStagger(f,pos);
@@ -5471,29 +5685,31 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       showBanner('RESONANT TOLL','#e88e68');
       party.forEach((h,hi)=>{
         if(h.hp<=0)return;
+        const guarded=h.shield>0;
         const d=Math.max(8,Math.round((f.atk*1.65-getDef(h)*0.68)*pd.takenMult*(1-h.shield)));
-        h.hp=Math.max(0,h.hp-d); h.shield=0;
+        h.hp=Math.max(0,h.hp-d); h.shield=0; h.hitFlash=0.22;
         const hp=getHeroScreenPos(hi);
-        addBPop(hp.x,hp.y-16,`-${d}`,'#e88e68',15);
+        addBPop(hp.x,hp.y-16,h.hp<=0?'KO!':`-${d}${guarded?' (Guard)':''}`,'#e88e68',15);
         spawnBurstSparks(hp.x,hp.y,'#e88e68',9,150);
       });
       finishTurn(0.85); return;
     }
     if(f.boss&&Math.random()<(f.phase2?0.5:0.35)){
       f.charging=true; f.actionAnim=0.32;
-      sfx.bell(); setCallout(`${f.name.split(',')[0]} is charging Resonant Toll!`);
+      sfx.bell(); setCallout(`${f.name.split(',')[0]} is charging Resonant Toll — Defend or Stagger!`);
       addBPop(ePos.x,ePos.y-28,'CHARGING','#e88e68',13);
       finishTurn(0.75); return;
     }
     const lv=party.filter(p=>p.hp>0);
     if(!lv.length){checkBattleEnd();return;}
     const t=lv[Math.floor(Math.random()*lv.length)], hi=party.indexOf(t);
+    const guarded=t.shield>0;
     const d=Math.max(5,Math.round((f.atk*1.12-getDef(t)*0.62)*pd.takenMult*(1-t.shield)));
-    t.hp=Math.max(0,t.hp-d);
+    t.hp=Math.max(0,t.hp-d); t.hitFlash=0.2;
     f.actionAnim=0.4;
     sfx.hit(); setCallout(`${f.name.split(',')[0]} attacks ${t.name}`);
     const hp=getHeroScreenPos(hi);
-    addBPop(hp.x,hp.y-16,`-${d}`,'#ff9482',14);
+    addBPop(hp.x,hp.y-16,t.hp<=0?'KO!':`-${d}${guarded?' (Guard)':''}`,'#ff9482',14);
     spawnSlashVfx(hp.x,hp.y,'#ff8e7a','slash');
     spawnBurstSparks(hp.x,hp.y,'#ff8e7a',6,115);
     finishTurn(0.68);
@@ -5504,7 +5720,10 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     if(hitstop>0){hitstop-=rawDt;return;}
     const dt=Math.min(0.05,rawDt);
     if(battle.shiftFlash>0)battle.shiftFlash=Math.max(0,battle.shiftFlash-dt);
-    party.forEach(h=>{if(h.actionAnim>0)h.actionAnim=Math.max(0,h.actionAnim-dt);});
+    party.forEach(h=>{
+      if(h.actionAnim>0)h.actionAnim=Math.max(0,h.actionAnim-dt);
+      if(h.hitFlash>0)h.hitFlash=Math.max(0,h.hitFlash-dt);
+    });
     battle.foes.forEach(f=>{if(f.flash>0)f.flash-=dt;if(f.actionAnim>0)f.actionAnim=Math.max(0,f.actionAnim-dt);});
 
     for(let i=bVfx.length-1;i>=0;i--){bVfx[i].life-=dt;if(bVfx[i].life<=0)bVfx.splice(i,1);}
@@ -5524,6 +5743,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   function endBattle(won){
     document.getElementById('battleHud').classList.remove('open');
     document.getElementById('pdDrawer').classList.remove('open');
+    canvas.classList.remove('battle-hover'); hoverEnemyIdx=-1;
     setCallout('');
     if(!won){
       const hasSave = !!readSavedGame();
@@ -5538,9 +5758,12 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     }
     sfx.win(); const xpG=battle.foes.reduce((s,f)=>s+f.xp,0), cpG=battle.foes.reduce((s,f)=>s+f.cp,0), gG=battle.foes.reduce((s,f)=>s+f.gold,0); gold+=gG; cp+=cpG; if(battle.encId)flags[battle.encId]=true;
     const lvUps=[]; party.forEach(h=>{if(h.hp<=0)h.hp=Math.floor(getMaxHp(h)*0.45);h.xp+=xpG;if(h.xp>=h.lv*55){h.xp-=h.lv*55;h.lv++;h.baseHp+=22;h.baseAtk+=4;h.baseMag+=4;h.baseDef+=2;h.hp=getMaxHp(h);lvUps.push(`${h.name} → Lv.${h.lv}`);}});
-    if(battle.isBoss){flags.bossDefeated=true;saveGame(false);document.getElementById('endTitle').textContent='SLICE COMPLETE';document.getElementById('endBody').innerHTML=`<b>Carillon, the Hollow Bell</b> shattered into golden light!<br>Dawn breaks over the <b>Canopy Outpost</b> as the sunlit citadel gleams beyond the river—and the Rift hums overhead.<br><br><span style="color:var(--gold)">+${xpG} XP · +${cpG} CP · +${gG} G</span>`;const fr=document.getElementById('btnFreeRoam');fr.style.display='inline-flex';fr.textContent='Keep Exploring';fr.dataset.mode='roam';document.getElementById('endOverlay').classList.add('open');battle=null;return;}
+    if(battle.isBoss){flags.bossDefeated=true;updateLocHud(curMapId);saveGame(false);document.getElementById('endTitle').textContent='SLICE COMPLETE';document.getElementById('endBody').innerHTML=`<b>Carillon, the Hollow Bell</b> shattered into golden light!<br>Dawn breaks over the <b>Canopy Outpost</b> as the sunlit citadel gleams beyond the river—and the Rift hums overhead.<br><br><span style="color:var(--gold)">+${xpG} XP · +${cpG} CP · +${gG} G</span>`;const fr=document.getElementById('btnFreeRoam');fr.style.display='inline-flex';fr.textContent='Keep Exploring';fr.dataset.mode='roam';document.getElementById('endOverlay').classList.add('open');battle=null;return;}
     saveGame(false);
-    document.getElementById('resTitle').textContent='VICTORY!'; document.getElementById('resBody').innerHTML=`<span style="color:var(--gold)">+${xpG} XP</span> · <span style="color:var(--teal)">+${cpG} CP</span> · <span style="color:var(--amber)">+${gG} G</span>`+(lvUps.length?`<br><b style="color:var(--mint)">LEVEL UP: ${lvUps.join(', ')}</b>`:'<br><span style="color:var(--dim)">Spend CP in Menu → Growth to unlock upgrades!</span>'); document.getElementById('resultOverlay').classList.add('open'); battle=null;
+    document.getElementById('resTitle').textContent='VICTORY!';
+    const partyCards=party.map(h=>`<div class="res-hero"><b style="color:${h.color}">${h.name} <span style="color:var(--dim);font-weight:400">Lv.${h.lv}</span></b><span style="color:var(--mint)">HP ${h.hp}/${getMaxHp(h)}</span></div>`).join('');
+    document.getElementById('resBody').innerHTML=`<span style="color:var(--gold)">+${xpG} XP</span> · <span style="color:var(--teal)">+${cpG} CP</span> · <span style="color:var(--amber)">+${gG} G</span>`+(lvUps.length?`<br><b style="color:var(--mint)">LEVEL UP: ${lvUps.join(', ')}</b>`:'<br><span style="color:var(--dim)">Spend CP in Menu → Growth to unlock upgrades!</span>')+`<div class="res-party">${partyCards}</div>`;
+    document.getElementById('resultOverlay').classList.add('open'); battle=null;
   }
   const restoreExploreHud=()=>{mode='explore';setBgm(curMapId==='dungeon'?'dungeon':'town');document.getElementById('exploreHud').classList.add('open');};
   document.getElementById('btnResCont').addEventListener('click',()=>{sfx.click();document.getElementById('resultOverlay').classList.remove('open');restoreExploreHud();});
@@ -5598,18 +5821,22 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       if(h.hp<=0)return;
       const p=getHeroScreenPos(i);
       const isActive=battle.activeUnit?.kind==='hero'&&battle.activeUnit.idx===i;
-      const ao=h.actionAnim>0?Math.sin((h.actionAnim/0.44)*Math.PI)*32:0;
+      const ao=(h.actionAnim>0?Math.sin((h.actionAnim/0.44)*Math.PI)*32:0)-(h.hitFlash>0?h.hitFlash*36:0);
       if(isActive){
         ctx.fillStyle='rgba(245,202,114,0.14)';
         ctx.beginPath(); ctx.ellipse(p.x,p.y+12*hs,15*hs,5.8*hs,0,0,Math.PI*2); ctx.fill();
         ctx.strokeStyle='#f5ca72'; ctx.lineWidth=2;
         ctx.beginPath(); ctx.ellipse(p.x,p.y+12*hs,14*hs,5.2*hs,0,0,Math.PI*2); ctx.stroke();
       }
+      if(h.hasteTurns>0){
+        ctx.save(); ctx.strokeStyle='rgba(94,232,255,0.42)'; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
+        ctx.beginPath(); ctx.ellipse(p.x,p.y+12*hs,16*hs,6.2*hs,animTime*2,0,Math.PI*2); ctx.stroke(); ctx.restore();
+      }
       if(h.shield>0){
         ctx.save(); ctx.strokeStyle='rgba(245,202,114,0.45)'; ctx.lineWidth=1.8;
         ctx.beginPath(); ctx.arc(p.x,p.y-2*hs,14*hs,0,Math.PI*2); ctx.stroke(); ctx.restore();
       }
-      drawHeroSprite(ctx,h.id,p.x,p.y,hs,isActive?animTime*1.3:0,false,ao,h.shield>0&&h.actionAnim>0);
+      drawHeroSprite(ctx,h.id,p.x,p.y,hs,isActive?animTime*1.3:0,false,ao,h.hitFlash>0||(h.shield>0&&h.actionAnim>0));
     });
 
     // Enemies — large, clearly separated, grounded nameplates right below their feet!
@@ -5618,11 +5845,12 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       const p=getEnemyScreenPos(i,battle.foes.length);
       const sc=f.boss?(viewW<520?1.7:2.45):(viewW<520?1.5:2.05);
       const isTgt=battle.targetIdx===i;
+      const isHover=hoverEnemyIdx===i&&!isTgt;
       const isAct=battle.activeUnit?.kind==='enemy'&&battle.activeUnit.idx===i;
       const lunge=f.actionAnim>0?-Math.sin((f.actionAnim/0.42)*Math.PI)*24:0;
 
-      if(isAct||isTgt){
-        ctx.strokeStyle=isAct?'rgba(232,142,104,0.75)':'rgba(245,202,114,0.62)';
+      if(isAct||isTgt||isHover){
+        ctx.strokeStyle=isAct?'rgba(232,142,104,0.75)':isTgt?'rgba(245,202,114,0.68)':'rgba(94,232,255,0.48)';
         ctx.lineWidth=isAct?2.4:1.8;
         ctx.beginPath(); ctx.ellipse(p.x+lunge,p.y+(f.boss?28:12)*sc,(f.boss?32:16)*sc,6*sc,0,0,Math.PI*2); ctx.stroke();
       }
@@ -5636,9 +5864,9 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       }
 
       // Grounded compact nameplate + HP bar + subtle weakness/status line
-      const plateW=f.boss?184:132, plateX=p.x-plateW/2, plateY=p.y+(f.boss?36:18)*sc;
-      ctx.fillStyle='rgba(12,17,20,0.78)';
-      ctx.strokeStyle=isTgt?'rgba(245,202,114,0.62)':'rgba(226,186,118,0.22)';
+      const plateW=f.boss?192:138, plateX=p.x-plateW/2, plateY=p.y+(f.boss?36:18)*sc;
+      ctx.fillStyle='rgba(12,17,20,0.8)';
+      ctx.strokeStyle=isTgt?'rgba(245,202,114,0.65)':isHover?'rgba(94,232,255,0.45)':'rgba(226,186,118,0.22)';
       ctx.lineWidth=1;
       roundRect(ctx,plateX,plateY,plateW,f.charging||f.staggered?44:39,5); ctx.fill(); ctx.stroke();
 
@@ -5664,13 +5892,15 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
       if(f.charging){
         ctx.fillStyle='#ff9482'; ctx.fillText('Charging: Resonant Toll', plateX+7, plateY+37);
       } else if(f.staggered){
-        ctx.fillStyle='#f5ca72'; ctx.fillText(`Staggered · ${f.staggerTurns}t`, plateX+7, plateY+37);
+        ctx.fillStyle='#f5ca72'; ctx.fillText(`Staggered · ${f.staggerTurns}t${f.exposedTurns>0?' · DEF↓':''}`, plateX+7, plateY+37);
       } else {
-        ctx.fillStyle='rgba(133,201,250,0.85)'; ctx.fillText(`Weak: ${f.weak.map(w=>ELEMENTS[w]?.name||w.toUpperCase()).join(' · ')}`, plateX+7, plateY+34);
+        ctx.fillStyle='rgba(133,201,250,0.88)';
+        const wkTxt=`Weak: ${f.weak.map(w=>ELEMENTS[w]?.name||w.toUpperCase()).join(' · ')}`;
+        ctx.fillText(f.exposedTurns>0?`${wkTxt} · DEF↓`:wkTxt, plateX+7, plateY+34);
       }
     });
 
-    bVfx.forEach(v=>{const p=1-v.life/v.max;ctx.save();ctx.globalAlpha=Math.max(0,v.life/v.max);if(v.kind==='slash'){ctx.strokeStyle=v.col;ctx.lineWidth=3.5*(1-p)+1;ctx.beginPath();ctx.arc(v.x,v.y,26+p*18,-0.8+p,1.3+p);ctx.stroke();}else if(v.kind==='ring'||v.kind==='burst'){ctx.strokeStyle=v.col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(v.x,v.y,10+p*40,0,Math.PI*2);ctx.stroke();}else if(v.kind==='shatter'){ctx.fillStyle=v.col;for(let k=0;k<8;k++){const a=(k/8)*Math.PI*2+p;ctx.fillRect(v.x+Math.cos(a)*p*50,v.y+Math.sin(a)*p*50,5*(1-p),5*(1-p));}}ctx.restore();});
+    bVfx.forEach(v=>{const p=1-v.life/v.max;ctx.save();ctx.globalAlpha=Math.max(0,v.life/v.max);if(v.kind==='beam'){ctx.strokeStyle=v.col;ctx.lineCap='round';ctx.lineWidth=4.5*(1-p)+1.2;ctx.beginPath();ctx.moveTo(v.sx,v.sy);ctx.lineTo(v.sx+(v.x-v.sx)*Math.min(1,p*2.6),v.sy+(v.y-v.sy)*Math.min(1,p*2.6));ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(v.sx+(v.x-v.sx)*Math.min(1,p*2.6),v.sy+(v.y-v.sy)*Math.min(1,p*2.6),4*(1-p)+1,0,Math.PI*2);ctx.fill();}else if(v.kind==='slash'){ctx.strokeStyle=v.col;ctx.lineWidth=3.5*(1-p)+1;ctx.beginPath();ctx.arc(v.x,v.y,26+p*18,-0.8+p,1.3+p);ctx.stroke();}else if(v.kind==='ring'||v.kind==='burst'){ctx.strokeStyle=v.col;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(v.x,v.y,10+p*40,0,Math.PI*2);ctx.stroke();}else if(v.kind==='shatter'){ctx.fillStyle=v.col;for(let k=0;k<8;k++){const a=(k/8)*Math.PI*2+p;ctx.fillRect(v.x+Math.cos(a)*p*50,v.y+Math.sin(a)*p*50,5*(1-p),5*(1-p));}}ctx.restore();});
     bSparks.forEach(sp=>{ctx.globalAlpha=Math.max(0,sp.life/sp.max);ctx.fillStyle=sp.col;ctx.beginPath();ctx.arc(sp.x,sp.y,sp.r,0,Math.PI*2);ctx.fill();}); ctx.globalAlpha=1;
     ctx.textAlign='center'; bPopups.forEach(p=>{ctx.globalAlpha=Math.max(0,Math.min(1,p.life));ctx.font=`bold ${p.size}px ui-monospace, monospace`;ctx.fillStyle='#14100c';ctx.fillText(p.text,Math.round(p.x)+1.5,Math.round(p.y)+1.5);ctx.fillStyle=p.color;ctx.fillText(p.text,Math.round(p.x),Math.round(p.y));}); ctx.globalAlpha=1;
     if(battle.shiftFlash>0){ctx.strokeStyle='rgba(245,202,114,0.65)';ctx.lineWidth=6;ctx.globalAlpha=battle.shiftFlash;ctx.strokeRect(0,0,viewW,viewH);ctx.globalAlpha=1;}
@@ -5678,16 +5908,37 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
 
   const introCaptionEl = document.getElementById('introCaption');
   let lastIntroCaption = '';
-  const INTRO_CAPTIONS = [
-    [0.55, 3.65, 'Beneath Millhaven, the Sunken Bell still tolls.'],
-    [4.25, 7.45, 'Three bearers wake as the solstice rift widens.'],
-    [8.15, 11.05, 'Strike the balance. Shatter the hollow chime.']
-  ];
   function setIntroCaption(text) {
     if (text === lastIntroCaption) return;
     lastIntroCaption = text;
-    if (text) { introCaptionEl.textContent = text; introCaptionEl.classList.add('show'); }
-    else introCaptionEl.classList.remove('show');
+    if (!text) {
+      introCaptionEl.textContent = '';
+      introCaptionEl.classList.remove('show');
+      return;
+    }
+    const m = text.match(/^([\s\S]*?)(\b(?:Daniel|Drake|Lyra|Echo):)\s*([\s\S]*)$/);
+    introCaptionEl.textContent = '';
+    if (m) {
+      const [, before, speakerTag, rest] = m;
+      const prof = getCharacterProfile(speakerTag);
+      const col = prof ? prof.color : '#f5ca72';
+      if (before) introCaptionEl.appendChild(document.createTextNode(before));
+      const spk = document.createElement('span');
+      spk.textContent = speakerTag + ' ';
+      spk.style.color = col;
+      spk.style.fontWeight = '700';
+      spk.style.textShadow = `0 2px 10px rgba(0,0,0,0.95), 0 0 16px ${col}66`;
+      introCaptionEl.appendChild(spk);
+      if (rest) {
+        const line = document.createElement('span');
+        line.textContent = rest;
+        line.style.color = '#fff8ec';
+        introCaptionEl.appendChild(line);
+      }
+    } else {
+      introCaptionEl.textContent = text;
+    }
+    introCaptionEl.classList.add('show');
   }
   function playCutsceneCue(idx) {
     if (muted || !actx || actx.state !== 'running') return;
@@ -5738,7 +5989,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
     const panDurSec = fromSkip ? 1.6 : 4.8;
     const cardTotalMs = fromSkip ? 1850 : 3900;
     const cardExitMs = 980;
-    stopIntroMusic(fromSkip ? 0.55 : 1.35);
+    stopIntroMusic(fromSkip ? 0.55 : 2.00);
 
     if (st) {
       st.classList.toggle('fast', !!fromSkip);
@@ -6079,6 +6330,7 @@ let dialogOpen = false, dialogQueue = [], dialogCallback = null;
   let last=performance.now();
   function loop(now){
     const dt=Math.min(0.06,(now-last)/1000); last=now; animTime+=dt;
+    stepDialogTypewriter(dt);
     if(mode==='intro'){
       if(introAudioEl && !introAudioEl.paused && introAudioEl.readyState >= 2 && !introEnding){
         const audT = introAudioEl.currentTime;

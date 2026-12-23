@@ -9,75 +9,75 @@
   const VW = 1280;
   const VH = 720;
 
-  // Original 22-bar timeline @ 138 BPM (1 bar = 1.7391s, total = 38.40s; MP3 tail runs to ~40.06s)
-  // Scene 2a (vortex) slams right on DROP 1 at 8.70s!
+  // 39-bar timeline @ 138 BPM (1 bar = 1.7391s, total = 67.83s) locked to remixed assets/cutscene-trance.mp3!
+  // DROP 1 slams at 12.17s (Scene 2a vortex); DROP 2 slams at 43.48s (Scene 6 check); canopy reveal peaks at 53.91s (Scene 8 village)!
   const SCENES = [
     {
-      start: 0.00, end: 3.48, id: 'orbit', file: 'assets/cutscene/scene-01.jpg',
-      caption: "Space piracy will some day become an illicitly important cog in Earth's economic machine.",
+      start: 0.00, end: 5.22, id: 'orbit', file: 'assets/cutscene/scene-01.jpg',
+      caption: 'Piracy is a lucrative trade in the reality of Some Day. Our spunky antiheroes are exceptions indeed...',
       trans: 'fade'
     },
     {
-      start: 3.48, end: 8.70, id: 'rift', file: 'assets/cutscene/scene-02.jpg',
-      caption: 'Any good pirate keeps an AI familiar — and familiar it became with temporal circuits necessary for navigation.',
+      start: 5.22, end: 12.17, id: 'rift', file: 'assets/cutscene/scene-02.jpg',
+      caption: 'This cat might be a robot but his emergent mischief chews a hole in the temporal conduit...',
       trans: 'flash-violet'
     },
     {
-      start: 8.70, end: 12.17, id: 'vortex', file: 'assets/cutscene/scene-2a.jpg',
-      caption: 'An unstable vortex was generated, and its pull was too great to escape.',
+      start: 12.17, end: 17.39, id: 'vortex', file: 'assets/cutscene/scene-2a.jpg',
+      caption: 'Mere meters away a wormhole forms and swallows the ship whole, destination: Somewhere Else.',
       trans: 'whip-violet'
     },
     {
-      start: 12.17, end: 15.65, id: 'crash', file: 'assets/cutscene/scene-03.jpg',
-      caption: "Daniel: Brace for warp! Echo, mount up or you'll end up in hyperspace!",
+      start: 17.39, end: 24.35, id: 'crash', file: 'assets/cutscene/scene-03.jpg',
+      caption: 'An unfamiliar planet\'s jungle will have to become a spaceport today... Lyra: "Get the cat a seatbelt, I\'m gonna kill him if we survive!"',
       trans: 'whip-gold'
     },
     {
-      start: 15.65, end: 19.13, id: 'wreck', file: 'assets/cutscene/scene-04.jpg',
-      caption: "Survival wasn't guaranteed, but the band of thieves seemed mostly unscathed — robot feline undeserving!",
+      start: 24.35, end: 29.57, id: 'wreck', file: 'assets/cutscene/scene-04.jpg',
+      caption: 'Broken but unhurt and unknown to them all, a new chapter has begun.',
       trans: 'flash-white'
     },
     {
-      start: 19.13, end: 22.61, id: 'soot', file: 'assets/cutscene/scene-05.jpg',
-      caption: "Survival wasn't guaranteed, but the band of thieves seemed mostly unscathed — robot feline undeserving!",
+      start: 29.57, end: 43.48, id: 'soot', file: 'assets/cutscene/scene-05.jpg?v=3',
+      caption: '',
       trans: 'dissolve'
     },
     {
-      start: 22.61, end: 26.09, id: 'check', file: 'assets/cutscene/scene-06.jpg',
-      caption: 'Daniel: Everyone still in one piece?',
+      start: 43.48, end: 48.70, id: 'check', file: 'assets/cutscene/scene-06.jpg?v=2',
+      caption: 'Daniel: "If we didn\'t need you, cat, we\'d each take one of your lives!"',
       trans: 'dissolve'
     },
     {
-      start: 26.09, end: 29.57, id: 'scent', file: 'assets/cutscene/scene-07.jpg',
-      caption: 'Lyra: Wait... smell that? Woodsmoke. And brass.',
+      start: 48.70, end: 53.91, id: 'scent', file: 'assets/cutscene/scene-07.jpg',
+      caption: 'Drake: "Yo, we can debug the cat later, look where we landed..."',
       trans: 'dissolve'
     },
     {
-      start: 29.57, end: 33.04, id: 'village', file: 'assets/cutscene/scene-08.jpg',
-      caption: 'Hidden high in the canopy...',
+      start: 53.91, end: 60.87, id: 'village', file: 'assets/cutscene/scene-08.jpg',
+      caption: 'Lyra: "Holy shit! How\'d we miss this on descent!?"',
       trans: 'dissolve'
     },
     {
-      start: 33.04, end: 38.40, id: 'arrival', file: 'assets/cutscene/scene-09.jpg',
-      caption: 'A city forged from scrap, steam, and sunlit boughs.',
+      start: 60.87, end: 67.83, id: 'arrival', file: 'assets/cutscene/scene-09.jpg',
+      caption: 'Drake: "I don\'t know, we should ask the locals where we are and come up with a plan..."',
       trans: 'bloom-gold'
     }
   ];
-  const DURATION = 38.40;
+  const DURATION = 67.83;
 
-  // Dedicated chronological subtitle cues decoupled slightly from hard beat cuts
-  // so longer lines stay comfortably readable while visual cuts stay locked to 138 BPM!
+  // Dedicated chronological subtitle cues synchronized to the 39-bar remixed track
   const SUBTITLES = [
-    [0.00, 4.35, "Space piracy will some day become an illicitly important cog in Earth's economic machine."],
-    [4.35, 8.70, 'Any good pirate keeps an AI familiar — and familiar it became with temporal circuits necessary for navigation.'],
-    [8.70, 12.17, 'An unstable vortex was generated, and its pull was too great to escape.'],
-    [12.17, 14.00, "There's no telling where it leads..."],
-    [14.00, 17.39, "Daniel: Brace for warp! Echo, mount up or you'll end up in hyperspace!"],
-    [17.39, 22.61, "Survival wasn't guaranteed, but the band of thieves seemed mostly unscathed — robot feline undeserving!"],
-    [22.61, 26.09, 'Daniel: Everyone still in one piece?'],
-    [26.09, 29.57, 'Lyra: Wait... smell that? Woodsmoke. And brass.'],
-    [29.57, 33.04, 'Hidden high in the canopy...'],
-    [33.04, 38.40, 'A city forged from scrap, steam, and sunlit boughs.']
+    [0.00, 5.22, 'Piracy is a lucrative trade in the reality of Some Day. Our spunky antiheroes are exceptions indeed...'],
+    [5.22, 12.17, 'This cat might be a robot but his emergent mischief chews a hole in the temporal conduit...'],
+    [12.17, 17.39, 'Mere meters away a wormhole forms and swallows the ship whole, destination: Somewhere Else.'],
+    [17.39, 20.87, "An unfamiliar planet's jungle will have to become a spaceport today..."],
+    [20.87, 24.35, 'Lyra: "Get the cat a seatbelt, I\'m gonna kill him if we survive!"'],
+    [24.35, 29.57, 'Broken but unhurt and unknown to them all, a new chapter has begun.'],
+    [29.57, 43.48, ''],
+    [43.48, 48.70, 'Daniel: "If we didn\'t need you, cat, we\'d each take one of your lives!"'],
+    [48.70, 53.91, 'Drake: "Yo, we can debug the cat later, look where we landed..."'],
+    [53.91, 60.87, 'Lyra: "Holy shit! How\'d we miss this on descent!?"'],
+    [60.87, 67.83, 'Drake: "I don\'t know, we should ask the locals where we are and come up with a plan..."']
   ];
   function getCaptionAt(t) {
     for (let i = 0; i < SUBTITLES.length; i++) {
@@ -495,11 +495,20 @@
   // Draws the image with camera zoom/pan/rotation/shake in virtual 1280x720 space,
   // then invokes the scene's anchored VFX callback in the EXACT SAME image coordinate space!
   function drawShot(ctx, img, cam, vfxFn) {
+    const zoom = cam.zoom || 1;
+    const half = 0.5 / zoom;
+    const padX = Math.abs(cam.sx || 0) / (VW * zoom) + 0.004;
+    const padY = Math.abs(cam.sy || 0) / (VH * zoom) + 0.004;
+    const minX = Math.min(0.5, half + padX);
+    const minY = Math.min(0.5, half + padY);
+    const cx = clamp(cam.cx ?? 0.5, minX, 1 - minX);
+    const cy = clamp(cam.cy ?? 0.5, minY, 1 - minY);
+
     ctx.save();
     ctx.translate(VW / 2 + (cam.sx || 0), VH / 2 + (cam.sy || 0));
     if (cam.rot) ctx.rotate(cam.rot);
-    ctx.scale(cam.zoom || 1, cam.zoom || 1);
-    ctx.translate(-VW * (cam.cx ?? 0.5), -VH * (cam.cy ?? 0.5));
+    ctx.scale(zoom, zoom);
+    ctx.translate(-VW * cx, -VH * cy);
 
     if (img && img.complete && img.naturalWidth > 0) {
       // Fit image strictly covering 1280x720
@@ -552,17 +561,19 @@
     }
 
     else if (scene.id === 'rift') {
-      // Escalating pre-drop alarm turbulence pulling toward the torn sky rift!
+      // Establish cockpit alarm & torn rift, then focus cleanly onto the broken wire in Echo's possession!
       const build = smooth(p);
+      const focus = smooth(clamp((p - 0.14) / 0.78, 0, 1));
       const beat = beatPulse(t, 138, 2.8);
-      const turb = 5.0 + build * 5.5 + beat * 4.2 + 2.8 * Math.sin(t * 28);
+      const shakeFade = lerp(1.0, 0.42, focus);
+      const turb = (4.8 + build * 3.8 + beat * 3.4) * shakeFade;
       const cam = {
-        zoom: lerp(1.07, 1.19, build) + beat * 0.016 * (0.55 + 0.45 * build),
-        cx: lerp(0.46, 0.54, build),
-        cy: lerp(0.48, 0.52, build),
+        zoom: lerp(1.08, 1.82, focus) + beat * 0.012 * shakeFade,
+        cx: lerp(0.49, 0.62, focus),
+        cy: lerp(0.48, 0.67, focus),
         sx: (hash(t * 43) - 0.5) * turb * 2,
         sy: (hash(t * 59) - 0.5) * turb * 1.6,
-        rot: Math.sin(t * 12) * (0.01 + build * 0.008)
+        rot: Math.sin(t * 12) * (0.008 * shakeFade)
       };
       drawShot(ctx, img, cam, c => {
         // Swirling violet/gold Rift vortex pulse + collapsing shockwave rings outside window
@@ -838,33 +849,84 @@
     }
 
     else if (scene.id === 'soot') {
-      // Scene 05: Daniel dusting soot off his arm, Drake grimacing, Lyra holding a broken branch, Echo sparking!
+      // Scene 05 (13.91s = 8 bars): 2 bars (3.48s) per crew card! L->R pan Daniel -> Drake -> Lyra, whip-pan to Echo!
+      const dur = scene.end - scene.start;
+      let zoom = 2.04, cx = 0.27, cy = 0.39, whipAlpha = 0;
+
+      if (lt < 2.86) {
+        // Hold & subtle push on Daniel (left)
+        const u = smooth(lt / 2.86);
+        zoom = lerp(2.00, 2.08, u);
+        cx = lerp(0.265, 0.278, u);
+        cy = 0.39;
+      } else if (lt < 3.48) {
+        // Smooth pan Daniel -> Drake
+        const u = smooth((lt - 2.86) / 0.62);
+        zoom = lerp(2.08, 1.92, u);
+        cx = lerp(0.278, 0.486, u);
+        cy = 0.39;
+      } else if (lt < 6.34) {
+        // Hold on Drake (center)
+        const u = smooth((lt - 3.48) / 2.86);
+        zoom = lerp(1.92, 1.98, u);
+        cx = lerp(0.486, 0.496, u);
+        cy = 0.39;
+      } else if (lt < 6.96) {
+        // Smooth pan Drake -> Lyra
+        const u = smooth((lt - 6.34) / 0.62);
+        zoom = lerp(1.98, 2.14, u);
+        cx = lerp(0.496, 0.752, u);
+        cy = lerp(0.39, 0.43, u);
+      } else if (lt < 10.04) {
+        // Hold on Lyra (right)
+        const u = smooth((lt - 6.96) / 3.08);
+        zoom = lerp(2.14, 2.20, u);
+        cx = lerp(0.752, 0.758, u);
+        cy = 0.43;
+      } else if (lt < 10.43) {
+        // Quick whip-pan back left & down onto Echo!
+        const u = easeOut((lt - 10.04) / 0.39);
+        zoom = lerp(2.20, 2.04, u);
+        cx = lerp(0.758, 0.622, u);
+        cy = lerp(0.43, 0.675, u);
+        whipAlpha = Math.sin(u * Math.PI);
+      } else {
+        // Settle cleanly on Echo during A7 riser into DROP 2
+        const u = smooth((lt - 10.43) / Math.max(0.1, dur - 10.43));
+        zoom = lerp(2.04, 2.12, u);
+        cx = 0.622;
+        cy = 0.675;
+      }
+
       const cam = {
-        zoom: lerp(1.03, 1.11, smooth(p)),
-        cx: lerp(0.49, 0.52, smooth(p)),
-        cy: lerp(0.50, 0.48, smooth(p)),
-        sy: Math.sin(t * 1.1) * 1.4
+        zoom,
+        cx,
+        cy,
+        sy: Math.sin(t * 1.1) * 1.2
       };
       drawShot(ctx, img, cam, c => {
         // Warm dappled sunlit canopy streaming from above
         sunbeams(c, 640, -50, 4, 960, [1.1, 2.1], t, 'rgba(255,244,185,0.14)');
 
         // Soft drifting dust puff near Daniel's sleeve as he brushes soot away
-        smokeWisps(c, 378, 430, -0.45, -0.35, 7, 34, t, 2.1, 'rgba(232,216,192,0.26)', 0.36);
+        smokeWisps(c, 378, 422, -0.45, -0.35, 7, 34, t, 2.1, 'rgba(232,216,192,0.26)', 0.36);
 
         // Echo's playful electric crackle sparks & hover paw thrusters!
         const sSeed = Math.floor(t * 16);
         if (Math.sin(t * 21) > -0.15) {
-          lightningBolt(c, 710, 462, 744, 496, 5, 8, sSeed * 2.3, '#e8fbff', '#58e2ff', 1.4);
-          lightningBolt(c, 770, 488, 804, 456, 5, 8, sSeed * 3.7, '#ffffff', '#64e8ff', 1.2);
+          lightningBolt(c, 706, 456, 742, 492, 5, 8, sSeed * 2.3, '#e8fbff', '#58e2ff', 1.4);
+          lightningBolt(c, 774, 488, 822, 456, 5, 8, sSeed * 3.7, '#ffffff', '#64e8ff', 1.2);
         }
-        glow(c, 760, 474, 48, 'rgba(92,232,255,0.72)', 0.24 + 0.18 * Math.sin(t * 24));
-        flamePlume(c, 796, 618, 22, 68, 0.04, t, 1.9, 0.88, true);
-        flamePlume(c, 846, 622, 22, 70, 0.02, t, 3.2, 0.9, true);
+        glow(c, 762, 474, 52, 'rgba(92,232,255,0.72)', 0.24 + 0.18 * Math.sin(t * 24));
+        flamePlume(c, 792, 616, 22, 68, 0.04, t, 1.9, 0.88, true);
+        flamePlume(c, 840, 622, 22, 70, 0.02, t, 3.2, 0.9, true);
 
         // Gentle warm sunlit pollen bokeh
         floatingMotes(c, 12, t, 'rgba(255,242,196,0.62)', 10, 24, 2.6, true);
       });
+      if (whipAlpha > 0.05) {
+        speedLines(ctx, -0.35, 18, 2800, t, `rgba(210,248,255,${whipAlpha * 0.45})`);
+      }
     }
 
     else if (scene.id === 'check') {
@@ -907,11 +969,12 @@
     }
 
     else if (scene.id === 'village') {
-      // Scene 08: Wide reveal of the hidden canopy city forged from scrap, steam, and sunlit boughs
+      // Scene 08: Camera pans up slowly from the forest floor fog into the canopy treehouse city!
+      const ease = smooth(p);
       const cam = {
-        zoom: lerp(1.13, 1.03, smooth(p)),
-        cx: lerp(0.47, 0.54, smooth(p)),
-        cy: lerp(0.55, 0.45, smooth(p))
+        zoom: lerp(1.30, 1.22, ease),
+        cx: lerp(0.49, 0.51, ease),
+        cy: lerp(0.60, 0.425, ease)
       };
       drawShot(ctx, img, cam, c => {
         sunbeams(c, 620, -60, 6, 1020, [0.85, 2.28], t, 'rgba(255,244,185,0.16)');
@@ -1030,7 +1093,119 @@
     }
 
     ctx.restore();
+
+    // Scene 05 crew introduction labels drawn in clean screen coordinates above the bottom letterbox bar
+    if (scene.id === 'soot') {
+      drawSootLabels(ctx, viewW, viewH, lt);
+    }
+
     return getCaptionAt(t);
+  }
+
+  const SOOT_LABELS = [
+    { start: 0.14, end: 3.32, name: 'Daniel', desc: 'Looks competent, owns the ship', color: '#f5ca72' },
+    { start: 3.52, end: 6.80, name: 'Drake', desc: 'Engineer, wildcard, actually competent', color: '#5ce1ff' },
+    { start: 7.00, end: 10.28, name: 'Lyra', desc: 'A Daniel restraint primarily, brimming with ego', color: '#69f0ae' },
+    { start: 10.45, end: 13.78, name: 'Echo', desc: "Adventure CATalyst, advanced AI with a dead cat's brain imprinted too", color: '#c49bff' }
+  ];
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    const words = text.split(' ');
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < words.length; i++) {
+      const next = cur ? cur + ' ' + words[i] : words[i];
+      if (ctx.measureText(next).width > maxW && cur) {
+        lines.push(cur);
+        cur = words[i];
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawSootLabels(ctx, viewW, viewH, lt) {
+    let active = null;
+    for (let i = 0; i < SOOT_LABELS.length; i++) {
+      const b = SOOT_LABELS[i];
+      if (lt >= b.start && lt <= b.end) { active = b; break; }
+    }
+    if (!active) return;
+
+    const inA = easeOut(clamp((lt - active.start) / 0.16, 0, 1));
+    const outA = clamp((active.end - lt) / 0.12, 0, 1);
+    const alpha = Math.min(inA, outA);
+    if (alpha <= 0.01) return;
+
+    const lbH = Math.min(viewH * 0.11, 66);
+    const ui = clamp(Math.min(viewW / 900, viewH / 600), 0.72, 1.12);
+    const padX = Math.round(18 * ui);
+    const padY = Math.round(12 * ui);
+    const cardW = Math.min(viewW - 28, Math.round(540 * ui));
+
+    const nameSize = Math.round(25 * ui);
+    const descSize = Math.round(14.5 * ui);
+    const lineH = Math.round(descSize * 1.32);
+
+    ctx.save();
+    ctx.font = `600 ${descSize}px system-ui, -apple-system, sans-serif`;
+    const lines = wrapLines(ctx, active.desc, cardW - padX * 2 - 14);
+    const cardH = padY * 2 + nameSize + 6 + lines.length * lineH;
+
+    const x = (viewW - cardW) / 2;
+    const y = viewH - lbH - 16 - cardH + (1 - inA) * 14;
+
+    ctx.globalAlpha = alpha;
+    // Card glass backdrop
+    roundRectPath(ctx, x, y, cardW, cardH, 8);
+    const bg = ctx.createLinearGradient(x, y, x, y + cardH);
+    bg.addColorStop(0, 'rgba(24, 17, 13, 0.90)');
+    bg.addColorStop(1, 'rgba(12, 8, 6, 0.94)');
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(245, 202, 114, 0.36)';
+    ctx.stroke();
+
+    // Accent bar on left
+    ctx.fillStyle = active.color;
+    roundRectPath(ctx, x + 7, y + 8, 4, cardH - 16, 2);
+    ctx.fill();
+
+    // Character Name
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = `700 ${nameSize}px Georgia, "Times New Roman", serif`;
+    ctx.fillStyle = active.color;
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 8;
+    ctx.fillText(active.name.toUpperCase(), x + padX + 8, y + padY);
+
+    // Character Label / Tagline
+    ctx.font = `600 ${descSize}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = '#f6ecd9';
+    for (let li = 0; li < lines.length; li++) {
+      ctx.fillText(lines[li], x + padX + 8, y + padY + nameSize + 6 + li * lineH);
+    }
+
+    ctx.restore();
   }
 
   window.SolsticeCutscene = {
